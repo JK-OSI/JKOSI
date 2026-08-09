@@ -31,6 +31,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = await request.json()
     const ts = new Date().toISOString()
 
+    const existingSubmission = await db.prepare('SELECT * FROM submissions WHERE id = ?').bind(id).first()
+    if (!existingSubmission) return errorResponse('Not found', 404)
+
+    const previousStatus = (existingSubmission.status as string) || 'pending'
+
     const fields: string[] = []
     const binds: unknown[] = []
     const mapping: Record<string, string> = { projectName: 'project_name', repoUrl: 'repo_url', githubUsername: 'github_username', fullName: 'full_name', adminNotes: 'admin_notes' }
@@ -45,17 +50,25 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     await db.prepare(`UPDATE submissions SET ${fields.join(', ')} WHERE id = ?`).bind(...binds).run()
 
-    if (body.status === 'approved') {
-      const sub = await db.prepare('SELECT * FROM submissions WHERE id = ?').bind(id).first() as any
+    // Promote to the public registry only on the first transition into "approved".
+    // Re-approving (or concurrent retries) must not insert duplicate repositories.
+    const shouldPromote = body.status === 'approved' && previousStatus !== 'approved'
+    if (shouldPromote) {
+      const sub = await db.prepare('SELECT * FROM submissions WHERE id = ?').bind(id).first() as Record<string, unknown> | null
+      if (!sub) return errorResponse('Not found', 404)
 
-      const lowerTags = body.techStack?.map((t: any) => (t.tech || t).toLowerCase()) || []
+      const lowerTags: string[] = Array.isArray(body.techStack)
+        ? body.techStack.map((t: { tech?: string } | string) =>
+            (typeof t === 'string' ? t : t.tech || '').toLowerCase()
+          )
+        : []
       let category = 'Web'
-      if (lowerTags.some((t: string) => ['ai', 'ml', 'pytorch', 'tensorflow', 'nlp', 'llm'].includes(t))) category = 'AI/ML'
-      else if (lowerTags.some((t: string) => ['flutter', 'mobile', 'android', 'ios', 'swift', 'kotlin'].includes(t))) category = 'Mobile'
-      else if (lowerTags.some((t: string) => ['iot', 'arduino', 'esp32', 'sensor', 'firmware'].includes(t))) category = 'IoT'
-      else if (lowerTags.some((t: string) => ['blockchain', 'hyperledger', 'solidity', 'web3', 'nft'].includes(t))) category = 'Blockchain'
+      if (lowerTags.some((t) => ['ai', 'ml', 'pytorch', 'tensorflow', 'nlp', 'llm'].includes(t))) category = 'AI/ML'
+      else if (lowerTags.some((t) => ['flutter', 'mobile', 'android', 'ios', 'swift', 'kotlin'].includes(t))) category = 'Mobile'
+      else if (lowerTags.some((t) => ['iot', 'arduino', 'esp32', 'sensor', 'firmware'].includes(t))) category = 'IoT'
+      else if (lowerTags.some((t) => ['blockchain', 'hyperledger', 'solidity', 'web3', 'nft'].includes(t))) category = 'Blockchain'
 
-      let memberId = sub.member_id
+      let memberId = sub.member_id as string | null
       if (!memberId) {
         const existing = await db.prepare('SELECT id FROM members WHERE github_username = ?').bind(sub.github_username).first()
         if (existing) {
@@ -69,10 +82,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       }
 
       if (memberId) {
-        const repoId = generateId()
-        await db.prepare(
-          'INSERT INTO repositories (id, name, url, description, stars, commits, category, owner_id, created_at, updated_at) VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, ?)'
-        ).bind(repoId, sub.project_name, sub.repo_url, sub.description, category, memberId, ts, ts).run()
+        const existingRepo = await db.prepare('SELECT id FROM repositories WHERE url = ?').bind(sub.repo_url).first()
+        if (!existingRepo) {
+          const repoId = generateId()
+          await db.prepare(
+            'INSERT INTO repositories (id, name, url, description, stars, commits, category, owner_id, created_at, updated_at) VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, ?)'
+          ).bind(repoId, sub.project_name, sub.repo_url, sub.description, category, memberId, ts, ts).run()
+        }
       }
     }
 

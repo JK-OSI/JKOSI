@@ -22,7 +22,8 @@ export default function AdminSubmissions() {
   const router = useRouter();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ email?: string } | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('jkosi-admin-token');
@@ -58,7 +59,10 @@ export default function AdminSubmissions() {
   }
 
   async function updateStatus(id: string, status: string) {
+    if (updatingId) return;
+
     const token = localStorage.getItem('jkosi-admin-token');
+    setUpdatingId(id);
     try {
       const res = await fetch(`/api/submissions/${id}`, {
         method: 'PATCH',
@@ -75,6 +79,8 @@ export default function AdminSubmissions() {
       }
     } catch (err) {
       console.error('Failed to update:', err);
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -215,15 +221,17 @@ export default function AdminSubmissions() {
                     <>
                       <button
                         onClick={() => updateStatus(sub.id, 'approved')}
-                        className="px-5 py-2 bg-primary text-on-primary font-bold rounded-xl text-sm hover:opacity-90 transition-opacity font-mono text-xs uppercase tracking-wider"
+                        disabled={updatingId === sub.id}
+                        className="px-5 py-2 bg-primary text-on-primary font-bold rounded-xl text-sm hover:opacity-90 transition-opacity font-mono text-xs uppercase tracking-wider disabled:opacity-50"
                       >
-                        Approve
+                        {updatingId === sub.id ? 'Updating...' : 'Approve'}
                       </button>
                       <button
                         onClick={() => updateStatus(sub.id, 'rejected')}
-                        className="px-5 py-2 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider"
+                        disabled={updatingId === sub.id}
+                        className="px-5 py-2 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider disabled:opacity-50"
                       >
-                        Reject
+                        {updatingId === sub.id ? 'Updating...' : 'Reject'}
                       </button>
                     </>
                   )}
