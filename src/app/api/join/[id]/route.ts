@@ -2,6 +2,18 @@ import { getDB, mapJoinApplication, generateId } from '@/lib/db'
 import { requireAdmin, jsonResponse, errorResponse } from '@/lib/auth'
 import type { DbRow } from '@/lib/db'
 
+interface JoinAppRow {
+  id: string
+  role: string
+  full_name: string | null
+  email: string | null
+  github_username: string | null
+  skills: string | null
+  bio: string | null
+  location: string | null
+  status: string
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request)
   if (auth instanceof Response) return auth
@@ -28,6 +40,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = await request.json()
     const ts = new Date().toISOString()
 
+    const prevApp = (await db.prepare('SELECT * FROM join_applications WHERE id = ?').bind(id).first()) as JoinAppRow | null
+
     const fields: string[] = []
     const binds: unknown[] = []
 
@@ -44,12 +58,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     await db.prepare(`UPDATE join_applications SET ${fields.join(', ')} WHERE id = ?`).bind(...binds).run()
 
-    // If status changed to 'approved', promote application to a public member in members table
-    if (body.status === 'approved') {
-      const app = (await db.prepare('SELECT * FROM join_applications WHERE id = ?').bind(id).first()) as any
+    const app = (await db.prepare('SELECT * FROM join_applications WHERE id = ?').bind(id).first()) as JoinAppRow | null
 
-      if (app) {
-        const githubUsername = app.github_username || app.full_name?.toLowerCase().replace(/\s+/g, '') || `user-${id.substring(0, 8)}`
+    const getGithubUsername = (a: JoinAppRow) =>
+      a.github_username || a.full_name?.toLowerCase().replace(/\s+/g, '') || `user-${id.substring(0, 8)}`
+
+    if (app) {
+      // If status changed TO 'approved', promote application to a public member in members table
+      if (body.status === 'approved' && prevApp?.status !== 'approved') {
+        const githubUsername = getGithubUsername(app)
         const bioText = `[${app.role.toUpperCase()}] ${app.bio || ''}`.trim()
 
         const existingMember = await db.prepare('SELECT id FROM members WHERE github_username = ?').bind(githubUsername).first()
@@ -62,6 +79,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
           ).bind(memberId, githubUsername, app.email, app.full_name, bioText, locationVal, ts, ts).run()
         }
+      }
+
+      // If status changed AWAY FROM 'approved', remove the promoted member
+      if (prevApp?.status === 'approved' && body.status && body.status !== 'approved') {
+        const githubUsername = getGithubUsername(prevApp)
+        await db.prepare('DELETE FROM members WHERE github_username = ?').bind(githubUsername).run()
       }
     }
 
@@ -80,6 +103,11 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   try {
     const { id } = await params
     const db = getDB()
+    const app = (await db.prepare('SELECT * FROM join_applications WHERE id = ?').bind(id).first()) as JoinAppRow | null
+    if (app) {
+      const githubUsername = app.github_username || app.full_name?.toLowerCase().replace(/\s+/g, '') || `user-${id.substring(0, 8)}`
+      await db.prepare('DELETE FROM members WHERE github_username = ?').bind(githubUsername).run()
+    }
     await db.prepare('DELETE FROM join_applications WHERE id = ?').bind(id).run()
     return jsonResponse({ success: true })
   } catch (e) {

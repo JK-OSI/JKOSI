@@ -7,6 +7,7 @@ import React, {
   useState,
   memo
 } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 
 interface ProjectLogo {
@@ -230,12 +231,18 @@ const LogoColumn = memo(({ projects, index, currentTime }: LogoColumnProps) => {
           }}
         >
           <div className="w-full h-full flex items-center justify-center">
-            <DynamicProjectLogo
-              name={currentProject.name}
-              category={currentProject.category}
-              stars={currentProject.stars}
-              index={currentProject.originalIndex}
-            />
+            <Link
+              href={`/projects/${currentProject.id}`}
+              className="w-full h-full flex items-center justify-center group"
+              aria-label={`View ${currentProject.name} project`}
+            >
+              <DynamicProjectLogo
+                name={currentProject.name}
+                category={currentProject.category}
+                stars={currentProject.stars}
+                index={currentProject.originalIndex}
+              />
+            </Link>
           </div>
         </motion.div>
       </AnimatePresence>

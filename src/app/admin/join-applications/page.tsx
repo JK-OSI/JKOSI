@@ -26,6 +26,16 @@ export default function AdminJoinApplications() {
   const [roleFilter, setRoleFilter] = useState<'All' | 'Volunteer' | 'Mentor'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'pending' | 'approved' | 'rejected'>('All');
 
+  function fetchApplications(token: string) {
+    fetch('/api/join', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => setApplications(data.docs || []))
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }
+
   useEffect(() => {
     const token = localStorage.getItem('jkosi-admin-token');
     if (!token) {
@@ -48,16 +58,6 @@ export default function AdminJoinApplications() {
 
     fetchApplications(token);
   }, [router]);
-
-  function fetchApplications(token: string) {
-    fetch('/api/join', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => res.json())
-      .then((data) => setApplications(data.docs || []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }
 
   async function updateStatus(id: string, status: 'approved' | 'rejected') {
     const token = localStorage.getItem('jkosi-admin-token');
@@ -326,15 +326,23 @@ export default function AdminJoinApplications() {
                         </button>
                       </>
                     ) : (
-                      <span className="text-xs font-mono text-on-surface-variant italic">
-                        Status set to {app.status}. Click to change:
-                        <button
-                          onClick={() => updateStatus(app.id, app.status === 'approved' ? 'rejected' : 'approved')}
-                          className="ml-2 underline text-primary cursor-pointer uppercase font-mono"
-                        >
-                          Switch to {app.status === 'approved' ? 'rejected' : 'approved'}
-                        </button>
-                      </span>
+                      <>
+                        {app.status === 'approved' ? (
+                          <button
+                            onClick={() => updateStatus(app.id, 'rejected')}
+                            className="px-5 py-2 bg-red-500/10 text-red-400 border border-red-500/40 rounded-xl text-xs uppercase font-mono tracking-wider hover:bg-red-500 hover:text-white transition-colors cursor-pointer"
+                          >
+                            Disapprove
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => updateStatus(app.id, 'approved')}
+                            className="px-5 py-2 bg-primary/10 text-primary border border-primary/40 rounded-xl text-xs uppercase font-mono tracking-wider hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+                          >
+                            Approve
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
 
