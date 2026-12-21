@@ -70,6 +70,27 @@
   --font-headline-lg: var(--font-plus-jakarta-sans), sans-serif;
   --font-label-md: var(--font-inter), sans-serif;
 }
+/* ---- Redesign tokens (dark only) ---- */
+@theme {
+  --color-bg: #050505;
+  --color-card: #0c0c0c;
+  --color-line: #1c1c1c;
+  --color-line-strong: #262626;
+  --color-fg: #fafafa;
+  --color-muted: #a1a1a1;
+  --color-dim: #6b6b6b;
+  --color-accent: #ff6a2b;
+  --color-accent-soft: #ffc29e;
+  --color-accent-deep: #3a1a0c;
+  --color-ok: #5fd08a;
+  --color-warn: #e3b341;
+  --color-bad: #ff8a8a;
+  --color-bad-border: #e5484d;
+  --font-display: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 
 @utility text-headline-xl {
   font-size: 48px;
