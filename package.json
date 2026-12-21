@@ -14,7 +14,8 @@
     "db:migrate": "wrangler d1 execute jkosi-db --remote --file=./database/schema.sql",
     "db:migrate:local": "wrangler d1 execute jkosi-db --local --file=./database/schema.sql",
     "db:seed-admin": "node scripts/seed-admin.mjs > /tmp/seed-admin-tmp.sql && wrangler d1 execute jkosi-db --remote --file=/tmp/seed-admin-tmp.sql",
-    "db:seed-admin:local": "node scripts/seed-admin.mjs > /tmp/seed-admin-tmp.sql && wrangler d1 execute jkosi-db --local --file=/tmp/seed-admin-tmp.sql"
+    "db:seed-admin:local": "node scripts/seed-admin.mjs > /tmp/seed-admin-tmp.sql && wrangler d1 execute jkosi-db --local --file=/tmp/seed-admin-tmp.sql",
+    "test": "vitest run"
   },
   "dependencies": {
     "motion": "^12.42.2",
@@ -29,14 +30,23 @@
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.20.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.25.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "esbuild": "^0.25.0",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "^8.4.5",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.110.0"
   }
 }
