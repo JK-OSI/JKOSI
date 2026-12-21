@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 import Link from "next/link";
 import { LogoCarousel } from "@/components/LogoCarousel";
 import LineWaves from "@/components/LineWaves";
@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <>
       {/* Floating Pill Nav Metaphor matches our premium Atmospheric layout */}
-      <Navbar activePage="home" isFixed={true} showSearch="projects" />
+      <Navbar />
 
       <main className="pt-20">
         {/* Hero Section: Centered display typography on an immersive interactive WebGL background */}
@@ -729,7 +729,7 @@ export default function Home() {
         </section>
       </main>
 
-      <Footer variant="home" />
+      <Footer />
     </>
   );
 }

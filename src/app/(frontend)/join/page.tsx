@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 
 interface MemberDoc {
   id: string;
@@ -141,7 +141,7 @@ export default function JoinCommunity() {
 
   return (
     <div className="bg-background text-on-surface font-body-md min-h-screen relative overflow-x-hidden flex flex-col justify-between">
-      <Navbar activePage="join" isFixed={true} />
+      <Navbar active="join" />
 
       <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative">
         {/* Atmosphere Blooms */}
@@ -640,7 +640,7 @@ export default function JoinCommunity() {
         </section>
       </main>
 
-      <Footer variant="home" />
+      <Footer />
     </div>
   );
 }

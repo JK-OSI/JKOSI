@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -163,7 +163,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <Navbar activePage="directory" isFixed={true} />
+      <Navbar active="directory" />
 
       <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative">
         <div className="bloom-overlay bloom-moss"></div>
@@ -397,7 +397,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
         )}
       </main>
 
-      <Footer variant="projects" />
+      <Footer />
     </>
   );
 }

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 import { useSearchParams } from "next/navigation";
 
 export interface Project {
@@ -57,7 +57,7 @@ export default function ProjectsClient({ initialProjects }: ProjectsClientProps)
 
   return (
     <>
-      <Navbar activePage="directory" isFixed={true} />
+      <Navbar active="directory" />
 
       <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative min-h-[800px]">
         {/* Soft atmospheric blooms */}
@@ -202,7 +202,7 @@ export default function ProjectsClient({ initialProjects }: ProjectsClientProps)
         </section>
       </main>
 
-      <Footer variant="projects" />
+      <Footer />
     </>
   );
 }

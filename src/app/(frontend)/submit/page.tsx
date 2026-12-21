@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 
 export default function SubmitProject() {
   const [showGuidelines, setShowGuidelines] = useState(true);
@@ -182,7 +182,7 @@ export default function SubmitProject() {
 
   return (
     <div className="bg-background text-on-background min-h-screen relative overflow-x-hidden">
-      <Navbar activePage="submit" isFixed={true} />
+      <Navbar active="submit" />
 
       <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative min-h-[900px] flex flex-col justify-center items-center">
         {/* Soft atmospheric blooms */}
@@ -733,7 +733,7 @@ export default function SubmitProject() {
         </div>
       </main>
 
-      <Footer variant="home" />
+      <Footer />
     </div>
   );
 }

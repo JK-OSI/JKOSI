@@ -1,10 +1,10 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 
 export default function GuidelinesPage() {
   return (
     <div className="bg-background text-on-background min-h-screen relative overflow-x-hidden">
-      <Navbar activePage="guidelines" isFixed={true} />
+      <Navbar />
 
       <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative min-h-[800px] flex flex-col justify-center items-center">
         {/* Soft atmospheric blooms */}
@@ -70,7 +70,7 @@ export default function GuidelinesPage() {
         </div>
       </main>
 
-      <Footer variant="home" />
+      <Footer />
     </div>
   );
 }
