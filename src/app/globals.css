@@ -590,3 +590,26 @@ details > summary::-webkit-details-marker {
     transform: translateX(-50%);
   }
 }
+
+/* Redesign: README rendering (GitHub-like, dark) */
+.jk-readme { color: #d4d4d4; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.jk-readme > :first-child { margin-top: 0; }
+.jk-readme .jk-h1, .jk-readme .jk-h2, .jk-readme .jk-h3, .jk-readme .jk-h4 { font-family: var(--font-display); color: var(--color-fg); letter-spacing: -0.02em; font-weight: 700; margin: 1.8em 0 0.6em; line-height: 1.2; }
+.jk-readme .jk-h1 { font-size: 30px; padding-bottom: 0.35em; border-bottom: 1px solid var(--color-line); }
+.jk-readme .jk-h2 { font-size: 22px; padding-bottom: 0.3em; border-bottom: 1px solid var(--color-line); }
+.jk-readme .jk-h3 { font-size: 18px; }
+.jk-readme .jk-h4 { font-size: 16px; }
+.jk-readme p, .jk-readme ul, .jk-readme ol, .jk-readme blockquote, .jk-readme pre, .jk-readme table { margin: 0 0 1em; }
+.jk-readme a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.jk-readme ul { list-style: disc; padding-left: 1.5em; }
+.jk-readme ol { list-style: decimal; padding-left: 1.5em; }
+.jk-readme li + li { margin-top: 0.25em; }
+.jk-readme code { font-family: var(--font-mono); font-size: 0.86em; background: #141414; border: 1px solid var(--color-line); border-radius: 5px; padding: 0.1em 0.35em; }
+.jk-readme pre { background: #080808; border: 1px solid var(--color-line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; }
+.jk-readme pre code { background: none; border: 0; padding: 0; font-size: 13px; }
+.jk-readme blockquote { border-left: 2px solid var(--color-accent); padding-left: 1em; color: var(--color-muted); }
+.jk-readme img { max-width: 100%; height: auto; display: inline-block; border-radius: 8px; }
+.jk-readme table { display: block; overflow-x: auto; border-collapse: collapse; }
+.jk-readme th, .jk-readme td { border: 1px solid var(--color-line-strong); padding: 6px 12px; }
+.jk-readme th { background: #0f0f0f; color: var(--color-fg); }
+.jk-readme hr { border: 0; border-top: 1px solid var(--color-line); margin: 2em 0; }
