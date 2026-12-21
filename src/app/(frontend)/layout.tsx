@@ -53,7 +53,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-background text-on-background font-body-md selection:bg-primary-fixed selection:text-primary min-h-screen flex flex-col" suppressHydrationWarning={true}>
+      <body className="bg-bg text-fg font-sans antialiased selection:bg-accent selection:text-[#140a05] min-h-screen flex flex-col" suppressHydrationWarning={true}>
         {children}
       </body>
     </html>

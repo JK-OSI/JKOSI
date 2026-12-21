@@ -583,3 +583,10 @@ details > summary::-webkit-details-marker {
 }
 
 
+
+/* Redesign: homepage showcase marquee */
+@keyframes jk-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
