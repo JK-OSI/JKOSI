@@ -54,6 +54,12 @@ details > summary::-webkit-details-marker {
   }
 }
 
+/* Homepage hero: the 3D open source logo swings and floats */
+@keyframes jk-logo3d {
+  0%, 100% { transform: translateY(4px) rotateX(10deg) rotateY(-34deg); }
+  50% { transform: translateY(-10px) rotateX(-6deg) rotateY(34deg); }
+}
+
 /* README rendering (GitHub-like, dark) */
 .jk-readme { color: #d4d4d4; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
 .jk-readme .jk-h1, .jk-readme .jk-h2, .jk-readme .jk-h3, .jk-readme .jk-h4 { font-family: var(--font-display); color: var(--color-fg); letter-spacing: -0.02em; font-weight: 700; margin: 1.8em 0 0.6em; line-height: 1.2; }
