@@ -17,15 +17,15 @@ async function openForm() {
 
 async function fillToFinal() {
   await openForm()
-  await userEvent.type(screen.getByLabelText('Project Name'), 'Koshur OCR')
-  await userEvent.type(screen.getByLabelText('Repository Link'), 'https://github.com/a/koshur')
-  await userEvent.type(screen.getByLabelText('Project Description'), 'Reads Kashmiri script from images.')
+  fireEvent.change(screen.getByLabelText('Project Name'), { target: { value: 'Koshur OCR' } })
+  fireEvent.change(screen.getByLabelText('Repository Link'), { target: { value: 'https://github.com/a/koshur' } })
+  fireEvent.change(screen.getByLabelText('Project Description'), { target: { value: 'Reads Kashmiri script from images.' } })
   await userEvent.click(screen.getByRole('button', { name: /^Continue/ }))
   await userEvent.click(screen.getByRole('button', { name: /^Continue/ }))
-  await userEvent.type(screen.getByLabelText('Lead Developer Name'), 'Alice Dar')
-  await userEvent.type(screen.getByLabelText('Contact Email'), 'alice@example.com')
-  await userEvent.type(screen.getByLabelText('GitHub Username'), 'alice')
-  await userEvent.type(screen.getByLabelText('Maintainer Biography / About You'), 'I build OCR tools.')
+  fireEvent.change(screen.getByLabelText('Lead Developer Name'), { target: { value: 'Alice Dar' } })
+  fireEvent.change(screen.getByLabelText('Contact Email'), { target: { value: 'alice@example.com' } })
+  fireEvent.change(screen.getByLabelText('GitHub Username'), { target: { value: 'alice' } })
+  fireEvent.change(screen.getByLabelText('Maintainer Biography / About You'), { target: { value: 'I build OCR tools.' } })
   await userEvent.click(screen.getByRole('checkbox', { name: /I verify this is an open-source project/ }))
 }
 
@@ -49,7 +49,7 @@ describe('Submit page', () => {
 
   test('a non-repo GitHub URL shows the original error', async () => {
     await openForm()
-    await userEvent.type(screen.getByLabelText('Repository Link'), 'github.com/user')
+    fireEvent.change(screen.getByLabelText('Repository Link'), { target: { value: 'github.com/user' } })
     await userEvent.click(screen.getByRole('button', { name: /^Continue/ }))
     expect(screen.getByText('Please enter a valid GitHub repository URL (e.g., https://github.com/owner/repo).')).toBeInTheDocument()
   })

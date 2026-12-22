@@ -16,11 +16,11 @@ function stubFetch(join: (...a: unknown[]) => unknown) {
 async function fillToStep3() {
   await userEvent.click(screen.getByRole('button', { name: /Apply as Mentor/ }))
   await screen.findByLabelText('Full Name')
-  await userEvent.type(screen.getByLabelText('Full Name'), 'Alice Dar')
-  await userEvent.type(screen.getByLabelText('Email Address'), 'alice@example.com')
+  fireEvent.change(screen.getByLabelText('Full Name'), { target: { value: 'Alice Dar' } })
+  fireEvent.change(screen.getByLabelText('Email Address'), { target: { value: 'alice@example.com' } })
   await userEvent.click(screen.getByRole('button', { name: /Continue to Skills/ }))
-  await userEvent.type(screen.getByLabelText('Skills (Comma separated)'), 'React')
-  await userEvent.type(screen.getByLabelText('Bio'), 'I mentor students in Srinagar.')
+  fireEvent.change(screen.getByLabelText('Skills (Comma separated)'), { target: { value: 'React' } })
+  fireEvent.change(screen.getByLabelText('Bio'), { target: { value: 'I mentor students in Srinagar.' } })
 }
 
 describe('Join page', () => {
