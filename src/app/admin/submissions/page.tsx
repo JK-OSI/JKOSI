@@ -3,6 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import AdminShell, { AdminLoading } from '@/components/admin/AdminShell';
+import AdminTable, { cell } from '@/components/admin/AdminTable';
+import { actionClass, tagClass } from '@/components/admin/styles';
+import Chip from '@/components/ui/Chip';
+import StatusBadge, { type Status } from '@/components/ui/StatusBadge';
 
 interface Submission {
   id: string;
@@ -18,11 +23,37 @@ interface Submission {
   createdAt: string;
 }
 
+const FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+] as const;
+
+const COLUMNS = [
+  { key: 'project', label: 'Project', className: 'w-[260px]' },
+  { key: 'submitter', label: 'Submitter', className: 'w-[210px]' },
+  { key: 'submitted', label: 'Submitted', className: 'w-[120px]' },
+  { key: 'status', label: 'Status', className: 'w-[130px]' },
+  { key: 'actions', label: 'Actions', className: 'w-[270px]' },
+];
+
 export default function AdminSubmissions() {
   const router = useRouter();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]['value']>('all');
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ email: string } | null>(null);
+
+  function fetchSubmissions(token: string) {
+    fetch('/api/submissions', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => setSubmissions(data.docs || []))
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }
 
   useEffect(() => {
     const token = localStorage.getItem('jkosi-admin-token');
@@ -46,16 +77,6 @@ export default function AdminSubmissions() {
 
     fetchSubmissions(token);
   }, [router]);
-
-  function fetchSubmissions(token: string) {
-    fetch('/api/submissions', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => res.json())
-      .then((data) => setSubmissions(data.docs || []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }
 
   async function updateStatus(id: string, status: string) {
     const token = localStorage.getItem('jkosi-admin-token');
@@ -83,156 +104,64 @@ export default function AdminSubmissions() {
     router.push('/admin/login');
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-on-surface-variant font-mono">Loading...</p>
-      </div>
-    );
-  }
+  if (loading) return <AdminLoading />;
+
+  const count = (status: string) => submissions.filter((s) => s.status === status).length;
+  const shown = filter === 'all' ? submissions : submissions.filter((s) => s.status === filter);
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-outline/50 bg-surface-container px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <h1 className="font-headline-md text-xl font-black text-on-surface">JKOSI Admin</h1>
-            <nav className="flex gap-4">
-              {[
-                { name: 'Submissions', href: '/admin/submissions' },
-                { name: 'Join Applications', href: '/admin/join-applications' },
-                { name: 'Repositories', href: '/admin/repositories' },
-                { name: 'Subscribers', href: '/admin/subscribers' },
-              ].map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`font-mono text-xs uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors ${
-                    item.name === 'Submissions'
-                      ? 'bg-primary text-on-primary font-bold'
-                      : 'text-on-surface-variant hover:text-primary'
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-on-surface-variant font-mono">{user?.email}</span>
-            <button
-              onClick={handleLogout}
-              className="text-sm text-primary hover:underline font-mono"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="font-headline-md text-2xl font-bold text-on-surface">Submissions</h2>
-          <div className="flex gap-2">
-            <span className="px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-500 font-mono text-xs">
-              Pending: {submissions.filter((s) => s.status === 'pending').length}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-green-500/10 text-green-500 font-mono text-xs">
-              Approved: {submissions.filter((s) => s.status === 'approved').length}
-            </span>
-          </div>
-        </div>
-
-        {submissions.length === 0 ? (
-          <div className="text-center py-20 text-on-surface-variant">
-            <p className="font-mono">No submissions yet</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {submissions.map((sub) => (
-              <div
-                key={sub.id}
-                className="bg-surface-container border border-outline/50 rounded-2xl p-6"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="font-headline-md text-lg font-bold text-on-surface">
-                      {sub.projectName}
-                    </h3>
-                    <a
-                      href={sub.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary text-sm hover:underline font-mono"
-                    >
-                      {sub.repoUrl}
-                    </a>
-                  </div>
-                  <span
-                    className={`px-3 py-1 rounded-full font-mono text-xs uppercase tracking-wider ${
-                      sub.status === 'pending'
-                        ? 'bg-yellow-500/10 text-yellow-500'
-                        : sub.status === 'approved'
-                        ? 'bg-green-500/10 text-green-500'
-                        : 'bg-red-500/10 text-red-500'
-                    }`}
-                  >
-                    {sub.status}
-                  </span>
-                </div>
-
-                <p className="text-on-surface-variant text-sm mb-4 line-clamp-2">
-                  {sub.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {sub.techStack?.map((t, i) => (
-                    <span
-                      key={i}
-                      className="px-2 py-0.5 bg-surface-container-high border border-outline/30 text-on-surface-variant font-mono text-[10px] rounded"
-                    >
-                      {t.tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-4 text-sm text-on-surface-variant font-mono border-t border-outline/30 pt-4">
-                  <span>👤 {sub.fullName || sub.githubUsername || 'Unknown'}</span>
-                  {sub.email && <span>✉ {sub.email}</span>}
-                  <span className="text-xs opacity-50">
-                    {new Date(sub.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="flex gap-3 mt-4 pt-4 border-t border-outline/30">
-                  <Link
-                    href={`/admin/submissions/${sub.id}`}
-                    className="px-5 py-2 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider"
-                  >
-                    Details
-                  </Link>
+    <AdminShell active="submissions" userEmail={user?.email ?? null} counts={{ submissions: count('pending') }} onLogout={handleLogout}>
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] text-fg">Submissions</h1>
+        <span className="font-mono text-xs text-warn">Pending: {count('pending')}</span>
+        <span className="font-mono text-xs text-ok">Approved: {count('approved')}</span>
+      </div>
+      <div className="mb-5 flex gap-2 overflow-x-auto">
+        {FILTERS.map((f) => (
+          <Chip key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>{f.label}</Chip>
+        ))}
+      </div>
+      <AdminTable columns={COLUMNS} empty={submissions.length === 0 ? 'No submissions yet' : `No ${filter} submissions`}>
+        {shown.map((sub) => (
+          <tbody key={sub.id} className="border-b border-line last:border-b-0">
+            <tr>
+              <td className={cell}>
+                <span className="block break-words font-display text-[15px] font-semibold text-fg">{sub.projectName}</span>
+                <a href={sub.repoUrl} target="_blank" rel="noreferrer" title={sub.repoUrl} className="block truncate font-mono text-xs text-muted transition-colors hover:text-accent">{sub.repoUrl}</a>
+              </td>
+              <td className={cell}>
+                <span className="block truncate text-fg">{sub.fullName || sub.githubUsername || 'Unknown'}</span>
+                {sub.email && <span title={sub.email} className="block truncate font-mono text-xs text-muted">{sub.email}</span>}
+              </td>
+              <td className={`${cell} font-mono text-xs text-muted`}>{new Date(sub.createdAt).toLocaleDateString()}</td>
+              <td className={cell}><StatusBadge status={sub.status as Status} /></td>
+              <td className={cell}>
+                <div className="flex gap-2">
+                  <Link href={`/admin/submissions/${sub.id}`} className={actionClass()}>Details</Link>
                   {sub.status === 'pending' && (
                     <>
-                      <button
-                        onClick={() => updateStatus(sub.id, 'approved')}
-                        className="px-5 py-2 bg-primary text-on-primary font-bold rounded-xl text-sm hover:opacity-90 transition-opacity font-mono text-xs uppercase tracking-wider"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => updateStatus(sub.id, 'rejected')}
-                        className="px-5 py-2 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider"
-                      >
-                        Reject
-                      </button>
+                      <button type="button" onClick={() => updateStatus(sub.id, 'approved')} className={actionClass('ok')}>Approve</button>
+                      <button type="button" onClick={() => updateStatus(sub.id, 'rejected')} className={actionClass('bad')}>Reject</button>
                     </>
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+              </td>
+            </tr>
+            {(sub.description || sub.techStack?.length > 0) && (
+              <tr>
+                <td colSpan={COLUMNS.length} className="px-5 pb-4">
+                  {sub.description && <p className="line-clamp-2 max-w-[760px] break-words text-[13px] leading-relaxed text-muted">{sub.description}</p>}
+                  {sub.techStack?.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {sub.techStack.map((t, i) => <span key={i} className={tagClass}>{t.tech}</span>)}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        ))}
+      </AdminTable>
+    </AdminShell>
   );
 }

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="bg-background text-on-background font-body-md min-h-screen">
+      <body className="bg-bg text-fg font-sans antialiased selection:bg-accent selection:text-[#140a05] min-h-screen">
         {children}
       </body>
     </html>

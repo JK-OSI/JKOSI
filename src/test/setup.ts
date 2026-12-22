@@ -7,8 +7,11 @@ afterEach(() => cleanup())
 export const routerPush = vi.fn()
 export const routerReplace = vi.fn()
 
+// One stable object, like the real hook: effects that depend on the router must not re-run every render.
+const router = { push: routerPush, replace: routerReplace, back: vi.fn(), refresh: vi.fn() }
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: routerPush, replace: routerReplace, back: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => router,
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
   useParams: () => ({}),
