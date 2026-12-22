@@ -22,8 +22,8 @@ function mulberry32(seed: number) {
   }
 }
 
-// Share of each hero column at or above a level, brightest first.
-const HERO_MIX: [level: number, upTo: number][] = [[5, 0.06], [4, 0.17], [3, 0.31], [2, 0.45], [1, 0.6]]
+/** One smooth valley: lowest in the middle, rising to both corners. `d` is 0 at the centre and 1 at an edge. */
+const valley = (d: number) => 0.32 + 0.63 * d * d
 
 const stripRidge = (u: number) =>
   0.3 + 0.25 * Math.sin(u * 7) + 0.45 * Math.exp(-Math.pow((u - 0.65) / 0.1, 2))
@@ -62,12 +62,15 @@ export function buildGrid(cols: number, rows: number, variant: GridVariant, seed
     return { levels, alpha, seeds }
   }
 
-  // hero: every column gets the same mix of levels in a shuffled order, so no area stands out
+  // hero: filled from the bottom row up to the valley curve, brightest along the top edge
   for (let x = 0; x < cols; x++) {
-    const order = Array.from({ length: rows }, (_, y) => y).sort((a, b) => seeds[a][x] - seeds[b][x])
-    order.forEach((y, i) => {
-      levels[y][x] = HERO_MIX.find(([, upTo]) => (i + 0.5) / rows < upTo)?.[0] ?? 0
-    })
+    const d = cols > 1 ? Math.abs((2 * x) / (cols - 1) - 1) : 0
+    const height = Math.max(1, Math.round(valley(d) * rows))
+    for (let i = 0; i < height; i++) {
+      const y = rows - height + i
+      const depth = i / height + (seeds[y][x] - 0.5) * 0.25
+      levels[y][x] = i === 0 ? 5 : i === 1 || depth < 0.2 ? 4 : depth < 0.5 ? 3 : depth < 0.8 ? 2 : 1
+    }
   }
   return { levels, alpha, seeds }
 }

@@ -33,7 +33,7 @@ export default function Hero() {
       </div>
       <div className="relative mt-10 h-[220px] w-full md:absolute md:bottom-6 md:left-1/2 md:mt-0 md:h-[300px] md:w-[min(1200px,100%)] md:-translate-x-1/2">
         <GridCanvas variant="hero" animate />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--color-bg)_0%,rgba(5,5,5,0)_40%,rgba(5,5,5,0)_70%,var(--color-bg)_100%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(5,5,5,.6)_0%,rgba(5,5,5,0)_25%,rgba(5,5,5,0)_75%,rgba(5,5,5,.75)_100%)]" />
       </div>
     </section>
   )

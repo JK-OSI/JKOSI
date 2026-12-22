@@ -18,15 +18,19 @@ describe('buildGrid', () => {
     expect(HEAT_RAMP).toHaveLength(6)
   })
 
-  test('hero is spread evenly: every column has the same mix of squares, with no peaks', () => {
-    const cols = 75, rows = 18
-    const { levels, alpha } = buildGrid(cols, rows, 'hero', 7)
-    const mix = (x: number) => levels.map(r => r[x]).sort().join('')
-    for (let x = 1; x < cols; x++) expect(mix(x)).toBe(mix(0))
-    // Top and bottom halves carry a similar share too.
-    const lit = (from: number, to: number) => levels.slice(from, to).flat().filter(l => l > 0).length
-    expect(Math.abs(lit(0, rows / 2) / lit(rows / 2, rows) - 1)).toBeLessThan(0.15)
-    for (const a of alpha.flat()) expect(a).toBe(1)
+  test.each([[75, 18], [23, 13]])('hero fills from the bottom, low in the middle and rising smoothly to both corners (%i x %i)', (cols, rows) => {
+    const { levels } = buildGrid(cols, rows, 'hero', 7)
+    const heights = Array.from({ length: cols }, (_, x) => {
+      const column = levels.map(r => r[x])
+      const top = column.findIndex(l => l > 0)
+      expect(column.slice(top).every(l => l > 0)).toBe(true) // solid down to the bottom row
+      return rows - top
+    })
+    const middle = Math.floor(cols / 2)
+    expect(heights).toEqual([...heights].reverse())
+    for (let x = 1; x <= middle; x++) expect(heights[x]).toBeLessThanOrEqual(heights[x - 1]) // no bumps
+    expect(heights[middle]).toBeLessThan(rows / 2)
+    expect(heights[0]).toBeGreaterThan(rows * 0.85)
   })
 
   test('strip has full alpha everywhere', () => {
