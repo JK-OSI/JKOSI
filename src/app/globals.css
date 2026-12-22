@@ -74,8 +74,8 @@ details > summary::-webkit-details-marker {
   background-size: 220% 100%;
 }
 
-/* Cards light up under the pointer; --mx and --my come from PointerGlow */
-.jk-card::after {
+/* Home page only: cards light up under the pointer; --mx and --my come from PointerGlow */
+.jk-home .jk-card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -84,7 +84,7 @@ details > summary::-webkit-details-marker {
   transition: opacity 0.3s;
   background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 138, 82, 0.13), transparent 70%);
 }
-.jk-card:is(:hover, :focus-visible)::after {
+.jk-home .jk-card:is(:hover, :focus-visible)::after {
   opacity: 1;
 }
 

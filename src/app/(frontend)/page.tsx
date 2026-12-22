@@ -64,7 +64,7 @@ export default function Home() {
     <>
       <PointerGlow />
       <Navbar />
-      <main id="main">
+      <main id="main" className="jk-home">
         <Hero />
         <Showcase projects={all.docs} />
         <Reveal><Domains /></Reveal>
