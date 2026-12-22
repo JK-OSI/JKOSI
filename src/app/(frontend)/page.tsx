@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Navbar from '@/components/site/Navbar'
 import Footer from '@/components/site/Footer'
+import CursorRing from '@/components/ui/CursorRing'
 import PointerGlow from '@/components/ui/PointerGlow'
 import Reveal from '@/components/ui/Reveal'
 import Hero from '@/components/home/Hero'
@@ -63,6 +64,7 @@ export default function Home() {
   return (
     <>
       <PointerGlow />
+      <CursorRing />
       <Navbar />
       <main id="main" className="jk-home">
         <Hero />

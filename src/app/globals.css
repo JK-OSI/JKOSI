@@ -88,6 +88,31 @@ details > summary::-webkit-details-marker {
   opacity: 1;
 }
 
+/* Home page only: JKOSI pointer. Text fields keep the normal text cursor. */
+body:has(.jk-home) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2.5 20 10.2 12.6 12.8 9.6 20.2Z' fill='%23fafafa' stroke='%23ff6a2b' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+}
+body:has(.jk-home) :is(a, button:not(:disabled), summary, label) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2.5 20 10.2 12.6 12.8 9.6 20.2Z' fill='%23ff6a2b' stroke='%23ffe6d6' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
+}
+.jk-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid rgba(255, 138, 82, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  scale: 1;
+  transition: opacity 0.2s, scale 0.25s ease-out, background-color 0.25s;
+}
+.jk-cursor-ring[data-on] { opacity: 1; }
+.jk-cursor-ring[data-active] { scale: 1.5; background-color: rgba(255, 106, 43, 0.12); }
+
 @keyframes jk-rise { from { opacity: 0; translate: 0 18px; } }
 @keyframes jk-grow { from { scale: 0 1; } }
 @keyframes jk-drift { from { translate: -60px -20px; } to { translate: 90px 60px; } }
