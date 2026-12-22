@@ -18,18 +18,15 @@ describe('buildGrid', () => {
     expect(HEAT_RAMP).toHaveLength(6)
   })
 
-  test('hero has a taller peak near 63% than at the left edge', () => {
+  test('hero is spread evenly: every column has the same mix of squares, with no peaks', () => {
     const cols = 75, rows = 18
-    const { levels } = buildGrid(cols, rows, 'hero', 1)
-    const horizon = Math.floor(rows * 0.66)
-    const litAbove = (x: number) => levels.slice(0, horizon).filter(r => r[x] > 0).length
-    expect(litAbove(Math.round(cols * 0.63))).toBeGreaterThan(litAbove(0))
-  })
-
-  test('hero reflection is dim', () => {
-    const rows = 18
-    const { alpha } = buildGrid(75, rows, 'hero', 1)
-    for (let y = Math.floor(rows * 0.66); y < rows; y++) for (const a of alpha[y]) expect(a).toBeLessThanOrEqual(0.45)
+    const { levels, alpha } = buildGrid(cols, rows, 'hero', 7)
+    const mix = (x: number) => levels.map(r => r[x]).sort().join('')
+    for (let x = 1; x < cols; x++) expect(mix(x)).toBe(mix(0))
+    // Top and bottom halves carry a similar share too.
+    const lit = (from: number, to: number) => levels.slice(from, to).flat().filter(l => l > 0).length
+    expect(Math.abs(lit(0, rows / 2) / lit(rows / 2, rows) - 1)).toBeLessThan(0.15)
+    for (const a of alpha.flat()) expect(a).toBe(1)
   })
 
   test('strip has full alpha everywhere', () => {

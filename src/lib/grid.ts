@@ -22,10 +22,8 @@ function mulberry32(seed: number) {
   }
 }
 
-const ridge = (u: number) =>
-  0.18 + 0.16 * Math.sin(u * 6 + 0.6) + 0.07 * Math.sin(u * 23) +
-  0.62 * Math.exp(-Math.pow((u - 0.63) / 0.07, 2)) +
-  0.38 * Math.exp(-Math.pow((u - 0.3) / 0.09, 2))
+// Share of each hero column at or above a level, brightest first.
+const HERO_MIX: [level: number, upTo: number][] = [[5, 0.06], [4, 0.17], [3, 0.31], [2, 0.45], [1, 0.6]]
 
 const stripRidge = (u: number) =>
   0.3 + 0.25 * Math.sin(u * 7) + 0.45 * Math.exp(-Math.pow((u - 0.65) / 0.1, 2))
@@ -64,30 +62,12 @@ export function buildGrid(cols: number, rows: number, variant: GridVariant, seed
     return { levels, alpha, seeds }
   }
 
-  // hero: two peaks plus a dimmer reflection below the horizon
-  const horizon = Math.floor(rows * 0.66)
+  // hero: every column gets the same mix of levels in a shuffled order, so no area stands out
   for (let x = 0; x < cols; x++) {
-    const peak = Math.max(1, Math.round(ridge(x / cols) * horizon))
-    for (let y = 0; y < rows; y++) {
-      const r = seeds[y][x]
-      if (y < horizon) {
-        const up = horizon - y
-        if (up <= peak) {
-          const n = peak - up
-          levels[y][x] = clampLevel(n === 0 ? 5 : n < 2 ? 4 : n < 5 ? 3 : r > 0.5 ? 2 : 1)
-        }
-      } else {
-        const down = y - horizon + 1
-        alpha[y][x] = Math.max(0.12, 0.45 - down * 0.03)
-        const reflected = Math.round(peak * 0.7)
-        if (down <= reflected) {
-          const n = reflected - down
-          let level = n === 0 ? 4 : n < 3 ? 3 : r > 0.55 ? 2 : 1
-          if (r > 0.8) level -= 1
-          levels[y][x] = clampLevel(level)
-        }
-      }
-    }
+    const order = Array.from({ length: rows }, (_, y) => y).sort((a, b) => seeds[a][x] - seeds[b][x])
+    order.forEach((y, i) => {
+      levels[y][x] = HERO_MIX.find(([, upTo]) => (i + 0.5) / rows < upTo)?.[0] ?? 0
+    })
   }
   return { levels, alpha, seeds }
 }
