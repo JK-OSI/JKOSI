@@ -2,6 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import GridCanvas from '@/components/ui/GridCanvas';
+import { TextField } from '@/components/ui/Field';
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -34,48 +38,24 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="w-full max-w-[448px] bg-surface-container border border-outline/50 rounded-2xl p-8 shadow-xl">
-        <div className="text-center mb-8">
-          <h1 className="font-headline-xl text-2xl font-black text-on-surface">JKOSI Admin</h1>
-          <p className="text-on-surface-variant text-sm mt-2">Sign in to manage submissions</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-surface border border-outline/50 rounded-xl px-4 py-3 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
-              placeholder="admin@jkosi.org"
-              required
-            />
-          </div>
-          <div>
-            <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant block mb-1">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-surface border border-outline/50 rounded-xl px-4 py-3 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          {error && <p className="text-red-500 text-sm font-mono">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-primary text-on-primary font-bold py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 font-mono text-xs uppercase tracking-widest"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
+    <main className="relative grid min-h-screen place-items-center overflow-hidden px-4">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[260px] opacity-50 [mask-image:linear-gradient(transparent,#000)]">
+        <GridCanvas variant="strip" />
       </div>
-    </div>
+      <Card className="w-full max-w-[420px] p-8">
+        <div className="mb-8 text-center">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-fg">JKOSI Admin</h1>
+          <p className="mt-2 text-sm text-muted">Sign in to manage submissions</p>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <TextField id="email" label="Email" type="email" autoComplete="username" placeholder="admin@jkosi.org" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <TextField id="password" label="Password" type="password" autoComplete="current-password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          {error && <p role="alert" className="mt-4 text-sm text-bad">{error}</p>}
+          <Button type="submit" variant="orange" disabled={loading} className="mt-7 w-full">
+            {loading ? 'Signing in...' : 'Sign In'}
+          </Button>
+        </form>
+      </Card>
+    </main>
   );
 }

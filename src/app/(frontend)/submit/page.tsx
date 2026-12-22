@@ -1,9 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { useRef, useState } from "react";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Chip from "@/components/ui/Chip";
+import Icon from "@/components/ui/Icon";
+import Stepper from "@/components/ui/Stepper";
+import { TextAreaField, TextField } from "@/components/ui/Field";
+import { cx } from "@/components/ui/cx";
+import { showErrors } from "@/lib/focusInvalid";
+
+const GUIDELINES: [string, string][] = [
+  ["Add an Open-Source License", "Include an OSI-approved licence such as Apache 2.0, MIT, GPLv3, AGPLv3, MPL 2.0, or BSD."],
+  ["Publish the Complete Source Code", "The repository should contain working code, not only screenshots, presentations, or a README. Remove all passwords, keys, personal data, and confidential information."],
+  ["Provide Clear Documentation", "Your README should explain the problem, solution, technology, setup process, usage, limitations, future plans, and contributor details."],
+  ["Give Proper Attribution", "Existing ideas may be copied, adapted, or extended, but original projects, authors, datasets, models, APIs, libraries, and templates must be credited."],
+  ["Make the Project Reproducible", "Include dependency files, environment examples, database instructions, dataset or model links, and clear steps to run or deploy the project."],
+  ["Be Transparent", "Clearly mention what works, what is incomplete, which features are simulated, and whether AI-generated code or starter templates were used."],
+  ["Respect Privacy and Intellectual Property", "Do not publish private data, copyrighted material, proprietary code, or confidential information without permission."],
+  ["Support Community Contributions", "Enable issues, pull requests, bug reports, contribution guidelines, and clear maintainer contact details."],
+];
+
+const TECH_OPTIONS = ["React", "Python", "Node.js", "Rust", "Flutter", "Go"];
+
+const COLLAB_OPTIONS: [string, string][] = [
+  ["yes", "Actively looking for contributors"],
+  ["no", "Sharing for visibility only"],
+  ["mentors", "Looking for architectural guidance"],
+];
+
+const STEP_NAMES = ["Core Details", "Tech Stack", "Finalize"];
 
 export default function SubmitProject() {
   const [showGuidelines, setShowGuidelines] = useState(true);
@@ -24,6 +53,8 @@ export default function SubmitProject() {
   const [bio, setBio] = useState("");
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState("");
+  const inFlight = useRef(false);
 
   const totalSteps = 3;
 
@@ -53,7 +84,7 @@ export default function SubmitProject() {
     }
     
     if (Object.keys(stepErrors).length > 0) {
-      setErrors(stepErrors);
+      showErrors(() => setErrors(stepErrors));
       return;
     }
 
@@ -90,7 +121,7 @@ export default function SubmitProject() {
         }
       }
       if (Object.keys(stepErrors).length > 0) {
-        setErrors(stepErrors);
+        showErrors(() => setErrors(stepErrors));
         return;
       }
     }
@@ -133,11 +164,14 @@ export default function SubmitProject() {
     }
 
     if (Object.keys(finalErrors).length > 0) {
-      setErrors(finalErrors);
+      showErrors(() => setErrors(finalErrors));
       return;
     }
 
+    if (inFlight.current) return;
+    inFlight.current = true;
     setErrors({});
+    setSubmitError("");
     setIsSubmitting(true);
     
     try {
@@ -174,566 +208,214 @@ export default function SubmitProject() {
       setIsSubmitted(true);
     } catch (error) {
       console.error("Submission error:", error);
-      alert("Something went wrong while submitting your project. Please try again.");
+      setSubmitError("Something went wrong while submitting your project. Please try again.");
     } finally {
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="bg-background text-on-background min-h-screen relative overflow-x-hidden">
-      <Navbar activePage="submit" isFixed={true} />
+    <>
+      <Navbar active="submit" />
+      <main id="main" className="flex-grow">
+        <PageHeader
+          kicker="03 — Directory"
+          title="Submit Your Project"
+          subtitle="Launch your project onto our open registry, connect with collaborators, and audit your code with community reviewers."
+          align="center"
+        />
 
-      <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative min-h-[900px] flex flex-col justify-center items-center">
-        {/* Soft atmospheric blooms */}
-        <div className="bloom-overlay bloom-moss"></div>
-        <div className="bloom-overlay bloom-saffron"></div>
-
-        {/* Header Section */}
-        <section className="mb-12 text-center relative z-10 max-w-[620px]">
-          <span className="text-primary font-bold text-label-md tracking-wider uppercase block mb-2 font-mono">
-            03 — Directory
-          </span>
-          <h1 className="font-headline-xl text-4xl md:text-5xl text-on-surface font-black tracking-tight leading-none text-glow mb-4">
-            Submit Your Project
-          </h1>
-          <p className="text-on-surface-variant font-body-lg text-sm">
-            Launch your project onto our open registry, connect with collaborators, and audit your code with community reviewers.
-          </p>
-        </section>
-
-        <div className="w-full max-w-[960px] relative z-10">
+        <div className="mx-auto max-w-[1200px] px-6 py-12 md:py-16">
           {showGuidelines ? (
-            <div className="bg-surface-container border border-outline/50 rounded-3xl p-8 md:p-12 shadow-xl shadow-surface-container-lowest/15">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-lg">featured_seasonal_and_gifts</span>
-                </div>
-                <h2 className="font-headline-md text-2xl text-on-surface font-bold">Guidelines for Getting Featured on JKOSI</h2>
-              </div>
-              <p className="text-on-surface-variant text-sm mb-8">To get your project featured on JKOSI:</p>
-              <ol className="space-y-5 mb-8">
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">1</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Add an Open-Source License</p>
-                    <p className="text-on-surface-variant text-sm">Include an OSI-approved licence such as Apache 2.0, MIT, GPLv3, AGPLv3, MPL 2.0, or BSD.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">2</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Publish the Complete Source Code</p>
-                    <p className="text-on-surface-variant text-sm">The repository should contain working code, not only screenshots, presentations, or a README. Remove all passwords, keys, personal data, and confidential information.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">3</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Provide Clear Documentation</p>
-                    <p className="text-on-surface-variant text-sm">Your README should explain the problem, solution, technology, setup process, usage, limitations, future plans, and contributor details.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">4</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Give Proper Attribution</p>
-                    <p className="text-on-surface-variant text-sm">Existing ideas may be copied, adapted, or extended, but original projects, authors, datasets, models, APIs, libraries, and templates must be credited.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">5</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Make the Project Reproducible</p>
-                    <p className="text-on-surface-variant text-sm">Include dependency files, environment examples, database instructions, dataset or model links, and clear steps to run or deploy the project.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">6</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Be Transparent</p>
-                    <p className="text-on-surface-variant text-sm">Clearly mention what works, what is incomplete, which features are simulated, and whether AI-generated code or starter templates were used.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">7</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Respect Privacy and Intellectual Property</p>
-                    <p className="text-on-surface-variant text-sm">Do not publish private data, copyrighted material, proprietary code, or confidential information without permission.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-mono text-xs font-bold mt-0.5">8</span>
-                  <div>
-                    <p className="font-bold text-on-surface font-mono text-sm uppercase tracking-wider">Support Community Contributions</p>
-                    <p className="text-on-surface-variant text-sm">Enable issues, pull requests, bug reports, contribution guidelines, and clear maintainer contact details.</p>
-                  </div>
-                </li>
+            <section aria-labelledby="guidelines-title">
+              <h2 id="guidelines-title" className="font-display text-[28px] leading-tight font-bold tracking-[-0.03em] text-fg md:text-[36px]">
+                Guidelines for Getting Featured on JKOSI
+              </h2>
+              <p className="mt-3 text-muted">To get your project featured on JKOSI:</p>
+              <ol className="mt-8 grid gap-px overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+                {GUIDELINES.map(([title, body], i) => (
+                  <li key={title} className="bg-card p-6">
+                    <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="mt-3 font-display text-[17px] leading-snug font-semibold tracking-[-0.02em] text-fg">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+                  </li>
+                ))}
               </ol>
-              <div className="bg-surface-container-high/60 border border-outline/30 rounded-xl p-5 mb-8 space-y-3">
-                <p className="text-on-surface-variant text-sm leading-relaxed">
-                  <strong className="text-on-surface">Please Note:</strong> Being listed on JKOSI does not mean that JKOSI endorses every claim made by a project. It means that the project has been documented as part of the growing open-source ecosystem.
-                </p>
-                <p className="text-on-surface-variant text-sm leading-relaxed">
-                  JKOSI reserves the right to request clarification, suggest improvements, change the listing category, temporarily withhold a project, or remove a listing in cases involving plagiarism, false claims, licence violations, privacy risks, harmful content, or misuse of intellectual property.
-                </p>
-                <p className="text-on-surface-variant text-sm leading-relaxed">
-                  Our objective is not only to list projects, but to build a trusted community asset that documents problems, solutions, experiments, implementations, and learnings.
-                </p>
+              <Card className="mt-6 border-[#4a2a17] bg-[linear-gradient(180deg,rgba(255,106,43,.07),var(--color-card))] p-6 md:p-8">
+                <h3 className="font-mono text-xs text-accent">Please Note:</h3>
+                <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-[#d4d4d4]">
+                  <p>Being listed on JKOSI does not mean that JKOSI endorses every claim made by a project. It means that the project has been documented as part of the growing open-source ecosystem.</p>
+                  <p>JKOSI reserves the right to request clarification, suggest improvements, change the listing category, temporarily withhold a project, or remove a listing in cases involving plagiarism, false claims, licence violations, privacy risks, harmful content, or misuse of intellectual property.</p>
+                  <p>Our objective is not only to list projects, but to build a trusted community asset that documents problems, solutions, experiments, implementations, and learnings.</p>
+                </div>
+              </Card>
+              <div className="mt-8 flex justify-center">
+                <Button variant="orange" onClick={() => { setShowGuidelines(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                  I Understand, Continue <Icon name="arrow-right" />
+                </Button>
               </div>
-              <div className="flex justify-end pt-6 border-t border-outline/50">
-                <button
-                  onClick={() => setShowGuidelines(false)}
-                  className="px-8 py-3 bg-primary text-on-primary font-mono text-xs uppercase tracking-widest font-bold rounded-full shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity flex items-center gap-2 cursor-pointer"
-                >
-                  I Understand, Continue
-                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                </button>
-              </div>
-            </div>
+            </section>
           ) : !isSubmitted ? (
             <>
-              {/* Horizontal Wizard Stepper */}
-              <div className="flex items-center justify-between mb-10 px-6 relative">
-                {/* Background connector line */}
-                <div className="absolute left-10 right-10 top-1/2 -translate-y-1/2 h-[2px] bg-outline/20 -z-10"></div>
-                {/* Foreground active connector line */}
-                <div
-                  className="absolute left-10 top-1/2 -translate-y-1/2 h-[2px] bg-primary transition-all duration-300 -z-10"
-                  style={{ width: `${((currentStep - 1) / (totalSteps - 1)) * 82}%` }}
-                ></div>
-
-                {[1, 2, 3].map((stepNum) => {
-                  const isActive = currentStep === stepNum;
-                  const isCompleted = currentStep > stepNum;
-                  const stepNames = ["Core Details", "Tech Stack", "Finalize"];
-
-                  return (
-                    <button
-                      key={stepNum}
-                      type="button"
-                      onClick={() => handleStepClick(stepNum)}
-                      disabled={stepNum > currentStep + 1}
-                      className="flex flex-col items-center gap-2 focus:outline-none disabled:cursor-not-allowed group"
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center font-mono text-xs font-bold border transition-all duration-200 shadow-md ${
-                          isActive
-                            ? "bg-primary text-on-primary border-primary scale-110 shadow-primary/20"
-                            : isCompleted
-                            ? "bg-surface text-primary border-primary"
-                            : "bg-surface-container text-on-surface-variant border-outline/30"
-                        }`}
-                      >
-                        {isCompleted ? (
-                          <span className="material-symbols-outlined text-sm font-bold">check</span>
-                        ) : (
-                          stepNum
-                        )}
-                      </div>
-                      <span
-                        className={`font-mono text-[9px] uppercase tracking-wider transition-colors duration-150 ${
-                          isActive ? "text-primary font-bold" : "text-on-surface-variant group-hover:text-primary"
-                        }`}
-                      >
-                        {stepNames[stepNum - 1]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Form Wizard Card (Widescreen 2-column setup) */}
-              <form
-                className="bg-surface-container border border-outline/50 rounded-3xl p-8 md:p-12 shadow-xl shadow-surface-container-lowest/15 flex flex-col justify-between min-h-[480px]"
-                onSubmit={handleSubmit}
-                onKeyDown={handleKeyDown}
-              >
-                {/* Step 1: Core Details */}
-                {currentStep === 1 && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
-                    {/* Left Column: Instructions */}
-                    <div className="lg:col-span-4 space-y-4">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                        <span className="material-symbols-outlined text-lg">info</span>
-                      </div>
-                      <h3 className="font-headline-md text-xl text-on-surface font-bold">Project Details</h3>
-                      <p className="text-on-surface-variant text-xs leading-relaxed">
-                        Provide the core details of your repository. Ensure your project has a distinct name and an active repository link so community reviewers can audit your code.
-                      </p>
-                      <div className="bg-surface-container-high/40 p-4 rounded-xl border border-primary/20 flex gap-md items-start mt-2">
-                        <span className="material-symbols-outlined text-primary text-lg">lightbulb</span>
-                        <p className="text-label-sm text-on-surface-variant text-[11px] leading-relaxed">
-                          Providing a detailed README with setup commands helps other developers understand and contribute to your project 3x faster.
+              <Stepper
+                steps={STEP_NAMES}
+                current={currentStep}
+                onStepClick={handleStepClick}
+                isEnabled={(i) => i <= currentStep + 1}
+              />
+              <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} noValidate>
+                  <Card className="p-6 md:p-9">
+                    {currentStep === 1 && (
+                      <>
+                        <h2 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-fg">Project Details</h2>
+                        <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                          Provide the core details of your repository. Ensure your project has a distinct name and an active repository link so community reviewers can audit your code.
                         </p>
-                      </div>
-                    </div>
-
-                    {/* Right Column: Inputs */}
-                    <div className="lg:col-span-8 space-y-6">
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="project_name">
-                          Project Name
-                        </label>
-                        <input
-                          value={projectName}
-                          onChange={(e) => setProjectName(e.target.value)}
-                          className={`w-full bg-surface border rounded-xl px-4 py-3 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all ${
-                            errors.projectName ? "border-red-500/80" : "border-outline/50"
-                          }`}
-                          id="project_name"
-                          placeholder="e.g. Pashmina Ledger"
-                          type="text"
-                          required
-                        />
-                        {errors.projectName && (
-                          <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                            {errors.projectName}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="repo_link">
-                          Repository Link
-                        </label>
-                        <div className="relative">
-                          <input
-                            value={repoLink}
-                            onChange={(e) => setRepoLink(e.target.value)}
-                            className={`w-full bg-surface border rounded-xl pl-4 pr-11 py-3 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all ${
-                              errors.repoLink ? "border-red-500/80" : "border-outline/50"
-                            }`}
-                            id="repo_link"
-                            placeholder="https://github.com/user/project"
-                            type="url"
-                            required
-                          />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-lg">
-                            link
-                          </span>
+                        <div className="mt-7">
+                          <TextField id="projectName" label="Project Name" placeholder="e.g. Pashmina Ledger" value={projectName} onChange={(e) => setProjectName(e.target.value)} error={errors.projectName} />
+                          <TextField id="repoLink" label="Repository Link" type="url" placeholder="https://github.com/user/project" value={repoLink} onChange={(e) => setRepoLink(e.target.value)} error={errors.repoLink} />
+                          <TextAreaField id="description" label="Project Description" placeholder="Describe what your project does, the problem it solves, and the stack utilized..." value={description} onChange={(e) => setDescription(e.target.value)} error={errors.description} />
                         </div>
-                        {errors.repoLink && (
-                          <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                            {errors.repoLink}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="description">
-                          Project Description
-                        </label>
-                        <textarea
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          className={`w-full bg-surface border rounded-xl p-4 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all min-h-[140px] ${
-                            errors.description ? "border-red-500/80" : "border-outline/50"
-                          }`}
-                          id="description"
-                          placeholder="Describe what your project does, the problem it solves, and the stack utilized..."
-                          required
-                        ></textarea>
-                        {errors.description && (
-                          <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                            {errors.description}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                      </>
+                    )}
 
-                {/* Step 2: Technical Stack */}
-                {currentStep === 2 && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
-                    {/* Left Column: Instructions */}
-                    <div className="lg:col-span-4 space-y-4">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                        <span className="material-symbols-outlined text-lg">code_blocks</span>
-                      </div>
-                      <h3 className="font-headline-md text-xl text-on-surface font-bold">Technology Stack</h3>
-                      <p className="text-on-surface-variant text-xs leading-relaxed">
-                        Specify the primary tools, languages, and frameworks powering your code. Selecting accurate tags helps developers search and find your project easily in our directory.
-                      </p>
-                    </div>
+                    {currentStep === 2 && (
+                      <>
+                        <h2 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-fg">Technology Stack</h2>
+                        <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                          Specify the primary tools, languages, and frameworks powering your code. Selecting accurate tags helps developers search and find your project easily in our directory.
+                        </p>
+                        <fieldset className="mt-7">
+                          <legend className="text-[13px] font-medium text-[#d4d4d4]">Primary Technologies</legend>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {TECH_OPTIONS.map((tech) => (
+                              <Chip key={tech} active={selectedTech.includes(tech)} onClick={() => handleTechChange(tech)}>
+                                {tech}
+                              </Chip>
+                            ))}
+                          </div>
+                        </fieldset>
+                        <div className="mt-5">
+                          <TextField id="otherTech" label="Other Tools / Stacks" placeholder="e.g. Solidity, GraphQL, Docker, PyTorch" value={otherTech} onChange={(e) => setOtherTech(e.target.value)} />
+                        </div>
+                      </>
+                    )}
 
-                    {/* Right Column: Inputs */}
-                    <div className="lg:col-span-8 space-y-6">
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant">
-                          Primary Technologies
-                        </label>
-                        <div className="flex flex-wrap gap-sm mt-2">
-                          {["React", "Python", "Node.js", "Rust", "Flutter", "Go"].map((tech) => {
-                            const isChecked = selectedTech.includes(tech);
-                            return (
-                              <label key={tech} className="cursor-pointer group">
-                                <input
-                                  className="hidden"
-                                  name="tech"
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleTechChange(tech)}
-                                />
-                                <span
-                                  className={`px-4 py-2.5 rounded-xl border font-mono text-xs uppercase tracking-wider transition-all duration-150 block ${
-                                    isChecked
-                                      ? "bg-primary text-on-primary border-primary font-bold shadow shadow-primary/25"
-                                      : "bg-surface border-outline/50 text-on-surface-variant hover:border-primary/50 hover:text-on-surface"
-                                  }`}
+                    {currentStep === 3 && (
+                      <>
+                        <h2 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-fg">Launch Project</h2>
+                        <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                          Enter your contact details so collaborators can connect with you. Review and confirm the community standards checkbox to complete your launch.
+                        </p>
+                        <div className="mt-7">
+                          <div className="grid gap-x-4 sm:grid-cols-2 [&>div]:mt-5 sm:[&>div]:mt-0 [&>div:first-child]:mt-0">
+                            <TextField id="fullName" label="Lead Developer Name" placeholder="Your full name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} error={errors.fullName} />
+                            <TextField id="email" label="Contact Email" type="email" placeholder="your@email.com" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+                          </div>
+                          <TextField id="githubUsername" label="GitHub Username" placeholder="e.g. Suhar121" value={githubUsername} onChange={(e) => setGithubUsername(e.target.value)} error={errors.githubUsername} />
+                          <TextAreaField id="bio" label="Maintainer Biography / About You" placeholder="Brief description of who you are, your role, or what you work on..." value={bio} onChange={(e) => setBio(e.target.value)} error={errors.bio} />
+                          <fieldset className="mt-5">
+                            <legend className="text-[13px] font-medium text-[#d4d4d4]">Collaboration Status</legend>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                              {COLLAB_OPTIONS.map(([value, label]) => (
+                                <label
+                                  key={value}
+                                  className={cx(
+                                    "flex cursor-pointer items-start gap-2.5 rounded-[10px] border p-3 text-[13px] transition-colors",
+                                    collaboration === value ? "border-accent bg-accent-deep/40 text-fg" : "border-line-strong text-muted hover:border-[#444]",
+                                  )}
                                 >
-                                  {tech}
-                                </span>
-                              </label>
-                            );
-                          })}
+                                  <input type="radio" name="collaboration" value={value} checked={collaboration === value} onChange={() => setCollaboration(value)} className="mt-0.5 accent-[#ff6a2b]" />
+                                  {label}
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                          <div className="mt-6">
+                            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#d4d4d4]">
+                              <input
+                                type="checkbox"
+                                checked={terms}
+                                onChange={(e) => setTerms(e.target.checked)}
+                                aria-invalid={!!errors.terms}
+                                aria-describedby={errors.terms ? "terms-error" : undefined}
+                                className="mt-1 size-4 shrink-0 accent-[#ff6a2b]"
+                              />
+                              I verify this is an open-source project and I adhere to the JKOSI community standards of transparency, review, and collaboration.
+                            </label>
+                            {errors.terms && <p id="terms-error" className="mt-1.5 text-[13px] text-bad">{errors.terms}</p>}
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="other_tech">
-                          Other Tools / Stacks
-                        </label>
-                        <input
-                          value={otherTech}
-                          onChange={(e) => setOtherTech(e.target.value)}
-                          className="w-full bg-surface border border-outline/50 rounded-xl px-4 py-3 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
-                          id="other_tech"
-                          placeholder="e.g. Solidity, GraphQL, Docker, PyTorch"
-                          type="text"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
+                      </>
+                    )}
 
-                {/* Step 3: Contact & Finalize */}
-                {currentStep === 3 && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
-                    {/* Left Column: Instructions */}
-                    <div className="lg:col-span-4 space-y-4">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                        <span className="material-symbols-outlined text-lg">verified</span>
-                      </div>
-                      <h3 className="font-headline-md text-xl text-on-surface font-bold">Launch Project</h3>
-                      <p className="text-on-surface-variant text-xs leading-relaxed">
-                        Enter your contact details so collaborators can connect with you. Review and confirm the community standards checkbox to complete your launch.
+                    {submitError && (
+                      <p role="alert" className="mt-6 rounded-[10px] border border-bad-border/60 bg-[#1a0b0c] px-4 py-3 text-sm text-bad">
+                        {submitError}
                       </p>
-                    </div>
+                    )}
 
-                    {/* Right Column: Inputs */}
-                    <div className="lg:col-span-8 space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-                        <div className="flex flex-col gap-sm">
-                          <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="full_name">
-                            Lead Developer Name
-                          </label>
-                          <input
-                            value={fullName}
-                            onChange={(e) => setFullName(e.target.value)}
-                            className={`w-full bg-surface border rounded-xl px-4 py-3 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all ${
-                              errors.fullName ? "border-red-500/80" : "border-outline/50"
-                            }`}
-                            id="full_name"
-                            placeholder="Your full name"
-                            type="text"
-                            required
-                          />
-                          {errors.fullName && (
-                            <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                              {errors.fullName}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-col gap-sm">
-                          <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="email">
-                            Contact Email
-                          </label>
-                          <input
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className={`w-full bg-surface border rounded-xl px-4 py-3 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all ${
-                              errors.email ? "border-red-500/80" : "border-outline/50"
-                            }`}
-                            id="email"
-                            placeholder="your@email.com"
-                            type="email"
-                            required
-                          />
-                          {errors.email && (
-                            <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                              {errors.email}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="github_username">
-                          GitHub Username
-                        </label>
-                        <input
-                          value={githubUsername}
-                          onChange={(e) => setGithubUsername(e.target.value)}
-                          className={`w-full bg-surface border rounded-xl px-4 py-3 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all ${
-                            errors.githubUsername ? "border-red-500/80" : "border-outline/50"
-                          }`}
-                          id="github_username"
-                          placeholder="e.g. Suhar121"
-                          type="text"
-                          required
-                        />
-                        {errors.githubUsername && (
-                          <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                            {errors.githubUsername}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="bio">
-                          Maintainer Biography / About You
-                        </label>
-                        <textarea
-                          value={bio}
-                          onChange={(e) => setBio(e.target.value)}
-                          className={`w-full bg-surface border rounded-xl p-4 font-sans text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all min-h-[100px] ${
-                            errors.bio ? "border-red-500/80" : "border-outline/50"
-                          }`}
-                          id="bio"
-                          placeholder="Brief description of who you are, your role, or what you work on..."
-                          required
-                        ></textarea>
-                        {errors.bio && (
-                          <span className="text-[11px] text-red-500 font-mono mt-1 block">
-                            {errors.bio}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-sm">
-                        <label className="font-mono text-xs uppercase tracking-wider text-on-surface-variant" htmlFor="collaboration">
-                          Collaboration Status
-                        </label>
-                        <select
-                          value={collaboration}
-                          onChange={(e) => setCollaboration(e.target.value)}
-                          className="w-full bg-surface border border-outline/50 rounded-xl p-4 font-mono text-xs uppercase tracking-wider text-on-surface focus:outline-none focus:ring-1 focus:ring-primary outline-none transition-all appearance-none cursor-pointer"
-                          id="collaboration"
-                        >
-                          <option value="yes">Actively looking for contributors</option>
-                          <option value="no">Sharing for visibility only</option>
-                          <option value="mentors">Looking for architectural guidance</option>
-                        </select>
-                      </div>
-                      <div className={`bg-surface border p-5 rounded-2xl flex items-start gap-md mt-4 ${
-                        errors.terms ? "border-red-500/80 bg-red-500/5" : "border-outline/45"
-                      }`}>
-                        <input
-                          checked={terms}
-                          onChange={(e) => setTerms(e.target.checked)}
-                          className="mt-1.5 w-5 h-5 rounded text-primary focus:ring-primary border-outline-variant cursor-pointer animate-none"
-                          id="terms"
-                          type="checkbox"
-                          required
-                        />
-                        <div className="flex-grow">
-                          <label className="text-label-md text-on-surface-variant leading-relaxed cursor-pointer" htmlFor="terms">
-                            I verify this is an open-source project and I adhere to the JKOSI community standards of transparency, review, and collaboration.
-                          </label>
-                          {errors.terms && (
-                            <span className="text-[11px] text-red-500 font-mono mt-1 block font-bold">
-                              {errors.terms}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Form Controls Row */}
-                <div className="flex items-center justify-between pt-8 border-t border-outline/50 mt-8">
-                  <button
-                    className={`px-5 py-3 font-mono text-xs uppercase tracking-wider text-primary hover:bg-surface rounded-full border border-primary/20 transition-colors flex items-center gap-2 ${
-                      currentStep === 1 ? "invisible" : ""
-                    }`}
-                    id="prev-btn"
-                    type="button"
-                    onClick={handlePrev}
-                  >
-                    <span className="material-symbols-outlined text-sm">arrow_back</span>
-                    Back
-                  </button>
-
-                  {currentStep < totalSteps ? (
-                    <button
-                      className="px-6 py-3 bg-primary text-on-primary font-mono text-xs uppercase tracking-widest font-bold rounded-full shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity flex items-center gap-2 cursor-pointer"
-                      id="next-btn"
-                      type="button"
-                      onClick={handleNext}
-                    >
-                      Continue
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                    </button>
-                  ) : (
-                    <button
-                      className="px-6 py-3 bg-primary text-on-primary font-mono text-xs uppercase tracking-widest font-bold rounded-full shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity flex items-center justify-center min-w-[160px] disabled:opacity-50 cursor-pointer"
-                      id="submit-btn"
-                      type="submit"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <span className="material-symbols-outlined animate-spin mr-2 text-sm">sync</span>
-                          Submitting...
-                        </>
+                    <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-6">
+                      {currentStep > 1 ? (
+                        <Button variant="ghost" onClick={handlePrev}>
+                          <Icon name="arrow-left" /> Back
+                        </Button>
                       ) : (
-                        "Launch Project"
+                        <span />
                       )}
-                    </button>
-                  )}
-                </div>
-              </form>
+                      {/* Distinct keys: a reused DOM button would turn into type="submit" mid-click and submit the form. */}
+                      {currentStep < totalSteps ? (
+                        <Button key="continue" onClick={handleNext}>
+                          Continue <Icon name="arrow-right" />
+                        </Button>
+                      ) : (
+                        <Button key="launch" type="submit" variant="orange" disabled={isSubmitting}>
+                          {isSubmitting ? "Submitting..." : "Launch Project"}
+                        </Button>
+                      )}
+                    </div>
+                  </Card>
+                </form>
+
+                <aside className="flex flex-col gap-4">
+                  <Card className="p-6">
+                    <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl border border-line-strong bg-[#141414] text-accent">
+                      <Icon name="build" />
+                    </span>
+                    <p className="mt-4 text-sm leading-relaxed text-muted">
+                      Providing a detailed README with setup commands helps other developers understand and contribute to your project 3x faster.
+                    </p>
+                  </Card>
+                  <Card className="divide-y divide-line">
+                    {([["check", "Vetted Directory"], ["layers", "Cloud Credits"], ["hub", "Peer Review"]] as const).map(([icon, label]) => (
+                      <div key={label} className="flex items-center gap-3 px-6 py-4">
+                        <Icon name={icon} className="text-lg text-accent" />
+                        <span className="font-mono text-xs text-fg">{label}</span>
+                      </div>
+                    ))}
+                  </Card>
+                </aside>
+              </div>
             </>
           ) : (
-            <div className="bento-card-premium bg-surface-container border border-outline/50 rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[460px] shadow-xl">
-              <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6 shadow shadow-primary/15">
-                <span className="material-symbols-outlined text-[48px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  stars
-                </span>
-              </div>
-              <h2 className="font-headline-xl text-3xl font-black text-primary mb-3">Submission Successful!</h2>
-              <p className="text-body-lg text-on-surface-variant mb-8 max-w-[480px]">
+            <Card className="mx-auto max-w-[620px] px-6 py-14 text-center md:px-12">
+              <span aria-hidden="true" className="mx-auto grid size-14 place-items-center rounded-2xl border border-[#1f3a2a] bg-[#0b1710] text-2xl text-ok">
+                <Icon name="check" />
+              </span>
+              <h2 role="status" className="mt-6 font-display text-[30px] font-bold tracking-[-0.03em] text-fg">Submission Successful!</h2>
+              <p className="mt-3 leading-relaxed text-muted">
                 Thank you for contributing to the ecosystem. Your project is being reviewed and will be live in the registry shortly.
               </p>
-              <div className="flex gap-md">
-                <button
-                  onClick={() => window.location.reload()}
-                  className="bg-primary text-on-primary px-8 py-3 rounded-full font-mono text-xs uppercase tracking-widest font-bold shadow-md shadow-primary/25 hover:opacity-90 transition-all"
-                >
-                  Return to Home
-                </button>
+              <div className="mt-8">
+                <Button href="/">Return to Home</Button>
               </div>
-            </div>
+            </Card>
           )}
-
-          {/* Bottom Trust Badges */}
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-md relative z-10">
-            <div className="bg-surface-container-low border border-outline/40 rounded-xl p-5 flex items-center gap-md shadow-sm">
-              <span className="material-symbols-outlined text-primary text-2xl">verified</span>
-              <span className="text-on-surface font-mono text-xs uppercase tracking-wider font-bold">Vetted Directory</span>
-            </div>
-            <div className="bg-surface-container-low border border-outline/40 rounded-xl p-5 flex items-center gap-md shadow-sm">
-              <span className="material-symbols-outlined text-primary text-2xl">rocket_launch</span>
-              <span className="text-on-surface font-mono text-xs uppercase tracking-wider font-bold">Cloud Credits</span>
-            </div>
-            <div className="bg-surface-container-low border border-outline/40 rounded-xl p-5 flex items-center gap-md shadow-sm">
-              <span className="material-symbols-outlined text-primary text-2xl">hub</span>
-              <span className="text-on-surface font-mono text-xs uppercase tracking-wider font-bold">Peer Review</span>
-            </div>
-          </div>
         </div>
       </main>
-
-      <Footer variant="home" />
-    </div>
+      <Footer />
+    </>
   );
 }

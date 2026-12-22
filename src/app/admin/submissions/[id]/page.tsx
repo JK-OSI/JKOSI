@@ -3,9 +3,15 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeRaw from 'rehype-raw'
+import AdminShell, { AdminLoading } from '@/components/admin/AdminShell';
+import { tagClass } from '@/components/admin/styles';
+import Avatar from '@/components/ui/Avatar';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import Icon from '@/components/ui/Icon';
+import ReadmeCard from '@/components/ui/ReadmeCard';
+import StatusBadge, { type Status } from '@/components/ui/StatusBadge';
+import { cx } from '@/components/ui/cx';
 
 interface Submission {
   id: string;
@@ -23,56 +29,45 @@ interface Submission {
   updatedAt: string;
 }
 
+const STATUS_TEXT: Record<string, string> = { pending: 'Pending Review', approved: 'Approved', rejected: 'Rejected' };
+const REVIEW: Record<string, [string, string]> = {
+  approved: ['✓ PASS', 'text-ok'],
+  rejected: ['✗ FAIL', 'text-bad'],
+  pending: ['⏳ PENDING', 'text-warn'],
+};
+
+function licenseOf(tech: { tech: string }[] | undefined) {
+  const has = (...names: string[]) => tech?.some((t) => names.includes(t.tech.toLowerCase()));
+  if (has('gpl-3.0', 'gpl')) return 'GPL-3.0';
+  if (has('apache-2.0', 'apache')) return 'Apache-2.0';
+  return 'MIT';
+}
+
+function Rows({ rows }: { rows: [label: string, value: string, tone?: string][] }) {
+  return (
+    <dl className="divide-y divide-line">
+      {rows.map(([label, value, tone]) => (
+        <div key={label} className="flex justify-between gap-4 py-2.5 font-mono text-xs first:pt-0 last:pb-0">
+          <dt className="text-muted">{label}</dt>
+          <dd className={tone ?? 'text-fg'}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const h2 = 'mb-4 font-display text-[15px] font-semibold text-fg';
+
 export default function SubmissionDetail() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [sub, setSub] = useState<Submission | null>(null);
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ email: string } | null>(null);
   const [updating, setUpdating] = useState(false);
   const [readme, setReadme] = useState<string | null>(null);
   const [rawBaseUrl, setRawBaseUrl] = useState('');
   const [repoMeta, setRepoMeta] = useState<{ stars: number; language: string | null } | null>(null);
-
-  useEffect(() => {
-    const token = localStorage.getItem('jkosi-admin-token');
-    if (!token) {
-      router.push('/admin/login');
-      return;
-    }
-
-    fetch('/api/auth/me', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Unauthorized');
-        return res.json();
-      })
-      .then((data) => setUser(data.user))
-      .catch(() => {
-        localStorage.removeItem('jkosi-admin-token');
-        router.push('/admin/login');
-      });
-
-    fetchSubmission(token);
-  }, [router, params.id]);
-
-  function fetchSubmission(token: string) {
-    fetch(`/api/submissions/${params.id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Not found');
-        return res.json();
-      })
-      .then((data: Submission) => {
-        setSub(data);
-        fetchReadme(data.repoUrl, data.projectName, data.description);
-        fetchRepoInfo(data.repoUrl);
-      })
-      .catch(() => router.push('/admin/submissions'))
-      .finally(() => setLoading(false));
-  }
 
   async function fetchReadme(repoUrl: string, projectName: string, description: string | null) {
     try {
@@ -118,6 +113,46 @@ export default function SubmissionDetail() {
     }
   }
 
+  function fetchSubmission(token: string) {
+    fetch(`/api/submissions/${params.id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Not found');
+        return res.json();
+      })
+      .then((data: Submission) => {
+        setSub(data);
+        fetchReadme(data.repoUrl, data.projectName, data.description);
+        fetchRepoInfo(data.repoUrl);
+      })
+      .catch(() => router.push('/admin/submissions'))
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    const token = localStorage.getItem('jkosi-admin-token');
+    if (!token) {
+      router.push('/admin/login');
+      return;
+    }
+
+    fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Unauthorized');
+        return res.json();
+      })
+      .then((data) => setUser(data.user))
+      .catch(() => {
+        localStorage.removeItem('jkosi-admin-token');
+        router.push('/admin/login');
+      });
+
+    fetchSubmission(token);
+  }, [router, params.id]);
+
   async function updateStatus(status: string) {
     const token = localStorage.getItem('jkosi-admin-token');
     setUpdating(true);
@@ -146,323 +181,130 @@ export default function SubmissionDetail() {
     router.push('/admin/login');
   }
 
-  function activePage() {
-    if (typeof window !== 'undefined') {
-      return window.location.pathname;
-    }
-    return '';
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-on-surface-variant font-mono">Loading...</p>
-      </div>
-    );
-  }
-
+  if (loading) return <AdminLoading />;
   if (!sub) return null;
 
-  const statusColors: Record<string, string> = {
-    pending: 'bg-yellow-500/10 text-yellow-500',
-    approved: 'bg-green-500/10 text-green-500',
-    rejected: 'bg-red-500/10 text-red-500',
-  };
-
-  const authorImage = sub.githubUsername
-    ? `https://github.com/${sub.githubUsername.replace(/^@/, '')}.png`
-    : null;
+  const handle = sub.githubUsername?.replace(/^@/, '');
+  const name = sub.fullName || sub.githubUsername || 'Unknown';
+  const [review, reviewTone] = REVIEW[sub.status] ?? REVIEW.pending;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-outline/50 bg-surface-container px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <h1 className="font-headline-md text-xl font-black text-on-surface">JKOSI Admin</h1>
-            <nav className="flex gap-4">
-              {['Submissions', 'Repositories', 'Subscribers'].map((page) => (
-                <a
-                  key={page}
-                  href={`/admin/${page.toLowerCase()}`}
-                  className={`font-mono text-xs uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors ${
-                    activePage().includes(page.toLowerCase())
-                      ? 'bg-primary text-on-primary'
-                      : 'text-on-surface-variant hover:text-primary'
-                  }`}
-                >
-                  {page}
-                </a>
-              ))}
-            </nav>
+    <AdminShell active="submissions" userEmail={user?.email ?? null} onLogout={handleLogout}>
+      <nav aria-label="Breadcrumb" className="font-mono text-xs text-dim">
+        <Link href="/admin/submissions" className="transition-colors hover:text-accent">Submissions</Link>
+        {' / '}
+        <span className="break-words text-muted">{sub.projectName}</span>
+      </nav>
+
+      <header className="mt-5 flex flex-col gap-6 border-b border-line pb-8 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={cx('font-mono text-xs', reviewTone)}>{STATUS_TEXT[sub.status] ?? 'Rejected'}</span>
+            {sub.techStack?.[0] && <span className={tagClass}>{sub.techStack[0].tech}</span>}
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-on-surface-variant font-mono">{user?.email}</span>
-            <button
-              onClick={handleLogout}
-              className="text-sm text-primary hover:underline font-mono"
-            >
-              Logout
-            </button>
-          </div>
+          <h1 className="mt-3 font-display text-[32px] leading-[1.1] font-bold tracking-[-0.04em] break-words text-fg md:text-[42px]">{sub.projectName}</h1>
+          {sub.description && <p className="mt-3 max-w-[680px] leading-relaxed break-words text-muted">{sub.description}</p>}
         </div>
+        <Button href={sub.repoUrl} external variant="ghost" className="shrink-0 self-start md:self-auto">
+          <Icon name="code" /> Repository
+        </Button>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <nav className="mb-6 font-mono text-xs uppercase tracking-widest text-on-surface-variant">
-          <Link href="/admin/submissions" className="hover:text-primary transition-colors">
-            Submissions
-          </Link>
-          {' / '}
-          <span className="text-secondary">{sub.projectName}</span>
-        </nav>
+      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="order-2 min-w-0 xl:order-1">
+          {readme ? (
+            <ReadmeCard markdown={readme} rawBaseUrl={rawBaseUrl} />
+          ) : (
+            <Card className="px-6 py-16 text-center">
+              <p className="font-mono text-sm text-muted">Loading README...</p>
+            </Card>
+          )}
+        </div>
 
-        <section className="mb-8 bg-surface-container border border-outline/50 p-8 rounded-2xl shadow-lg">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-mono text-xs font-bold uppercase tracking-wider">
-                  {sub.status === 'pending' ? 'Pending Review' : sub.status === 'approved' ? 'Approved' : 'Rejected'}
-                </span>
-                {sub.techStack?.[0] && (
-                  <span className="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-mono text-xs uppercase tracking-wider">
-                    {sub.techStack[0].tech}
-                  </span>
-                )}
-              </div>
-              <h1 className="font-headline-md text-3xl md:text-4xl text-on-surface font-black tracking-tight leading-none mb-4">
-                {sub.projectName}
-              </h1>
-              <p className="text-on-surface-variant text-sm max-w-[720px] leading-relaxed">
-                {sub.description}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3 md:flex-col min-w-[200px]">
-              <a
-                href={sub.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full px-6 py-3 bg-primary text-on-primary font-bold text-sm rounded-full shadow-md text-center flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-              >
-                <span className="material-symbols-outlined text-sm">code</span> Repository
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="p-6 rounded-2xl bg-surface-container-high flex flex-col justify-between">
-            <div>
-              <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-4 border-b border-outline pb-3">
-                Submitter
-              </h3>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-primary/30 flex items-center justify-center bg-primary/10">
-                  {authorImage ? (
-                    <img src={authorImage} alt={sub.githubUsername || ''} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="font-mono text-xs font-bold text-primary">
-                      {(sub.fullName || sub.githubUsername || '??').slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
+        <aside className="order-1 grid content-start gap-4 sm:grid-cols-2 xl:order-2 xl:grid-cols-1">
+          <Card className="p-6">
+            {sub.status === 'pending' && (
+              <>
+                <h2 className={h2}>Actions</h2>
+                <div className="mb-3 grid grid-cols-2 gap-2">
+                  <Button variant="orange" disabled={updating} onClick={() => updateStatus('approved')}>{updating ? 'Updating...' : 'Approve'}</Button>
+                  <Button variant="ghost" disabled={updating} onClick={() => updateStatus('rejected')}>{updating ? 'Updating...' : 'Reject'}</Button>
                 </div>
-                <div>
-                  <span className="font-bold text-on-surface text-sm">
-                    {sub.fullName || sub.githubUsername || 'Unknown'}
-                  </span>
-                  <span className="block text-[9px] font-mono font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 rounded px-1.5 py-0.5 mt-1 inline-block w-fit">
-                    Submitter
-                  </span>
-                </div>
-              </div>
-              {sub.email && (
-                <a href={`mailto:${sub.email}`} className="text-primary text-xs hover:underline font-mono block mb-2">
-                  {sub.email}
-                </a>
-              )}
-              {sub.githubUsername && (
-                <a href={`https://github.com/${sub.githubUsername}`} target="_blank" rel="noreferrer" className="text-primary text-xs hover:underline font-mono block mb-2">
-                  @{sub.githubUsername}
-                </a>
-              )}
-              {sub.bio && (
-                <div className="bg-surface-container-low/40 p-3 rounded-lg border border-outline/35 mt-2">
-                  <p className="text-on-surface-variant text-[11px] leading-relaxed italic">
-                    &ldquo;{sub.bio}&rdquo;
-                  </p>
-                </div>
-              )}
-            </div>
+              </>
+            )}
+            <Button href="/admin/submissions" variant="ghost" className="w-full">← Back to List</Button>
+          </Card>
 
-            <div className="grid grid-cols-2 gap-3 pt-4 border-t border-outline/50 text-sm mt-4">
-              <div>
-                <span className="block text-[10px] font-mono text-on-surface-variant uppercase tracking-wider mb-1">Stars</span>
-                <span className="flex items-center gap-1 font-mono font-bold text-on-surface">
-                  <span className="material-symbols-outlined text-[14px] text-primary">star</span>
-                  {repoMeta?.stars ?? '—'}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[10px] font-mono text-on-surface-variant uppercase tracking-wider mb-1">Status</span>
-                <span className="font-mono font-bold text-primary text-xs">{sub.status}</span>
+          <Card className="p-6">
+            <h2 className={h2}>Submitter</h2>
+            <div className="flex items-center gap-3">
+              <Avatar name={name} src={handle ? `https://github.com/${handle}.png?size=88` : null} size={44} />
+              <div className="min-w-0">
+                <span className="block truncate font-semibold text-fg">{name}</span>
+                <span className="font-mono text-[11px] text-dim">Submitter</span>
               </div>
             </div>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-surface-container-high font-mono">
-            <h3 className="text-xs uppercase tracking-widest text-secondary mb-4 border-b border-outline pb-3">Review Status</h3>
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">REVIEW</span>
-                <span className={`font-bold ${
-                  sub.status === 'approved' ? 'text-green-500' :
-                  sub.status === 'rejected' ? 'text-red-500' :
-                  'text-yellow-500'
-                }`}>
-                  {sub.status === 'approved' ? '✓ PASS' :
-                   sub.status === 'rejected' ? '✗ FAIL' :
-                   '⏳ PENDING'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">CI QUALITY</span>
-                <span className="text-primary font-bold">✓ PASS</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">DOCS AUDIT</span>
-                <span className="text-primary font-bold">✓ PASS</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">LICENSE</span>
-                <span className="text-primary font-bold">
-                  {sub.techStack?.some(t => ['gpl-3.0', 'gpl'].includes(t.tech.toLowerCase())) ? 'GPL-3.0' :
-                   sub.techStack?.some(t => ['apache-2.0', 'apache'].includes(t.tech.toLowerCase())) ? 'Apache-2.0' :
-                   'MIT'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">SECURITY</span>
-                <span className="text-primary font-bold">✓ SECURE</span>
-              </div>
+            <div className="mt-4 space-y-1 font-mono text-xs text-muted">
+              {sub.email && <a href={`mailto:${sub.email}`} className="block break-all transition-colors hover:text-accent">{sub.email}</a>}
+              {handle && <a href={`https://github.com/${handle}`} target="_blank" rel="noreferrer" className="block break-all transition-colors hover:text-accent">@{handle}</a>}
             </div>
-          </div>
+            {sub.bio && <p className="mt-4 border-t border-line pt-4 text-sm leading-relaxed break-words text-muted">&ldquo;{sub.bio}&rdquo;</p>}
+          </Card>
 
-          <div className="p-6 rounded-2xl bg-surface-container-high">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-4 border-b border-outline pb-3">Details</h3>
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">Submitted</span>
-                <span className="text-on-surface font-bold">{new Date(sub.createdAt).toLocaleDateString()}</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">Updated</span>
-                <span className="text-on-surface font-bold">{new Date(sub.updatedAt).toLocaleDateString()}</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">Language</span>
-                <span className="text-on-surface font-bold">{repoMeta?.language || '—'}</span>
-              </div>
+          <Card className="grid grid-cols-2 divide-x divide-line">
+            <div className="p-5">
+              <span className="block font-mono text-[11px] text-dim">Stars</span>
+              <span className="mt-1.5 flex items-center gap-1.5 font-display text-xl font-semibold text-fg"><Icon name="star" className="text-base text-accent" />{repoMeta?.stars ?? '—'}</span>
             </div>
-          </div>
+            <div className="p-5">
+              <span className="block font-mono text-[11px] text-dim">Status</span>
+              <StatusBadge status={sub.status as Status} className="mt-2.5" />
+            </div>
+          </Card>
 
-          <div className="p-6 rounded-2xl bg-surface-container-high">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-4 border-b border-outline pb-3">Technologies</h3>
+          <Card className="p-6">
+            <h2 className={h2}>Review Status</h2>
+            <Rows
+              rows={[
+                ['REVIEW', review, reviewTone],
+                ['CI QUALITY', '✓ PASS', 'text-ok'],
+                ['DOCS AUDIT', '✓ PASS', 'text-ok'],
+                ['LICENSE', licenseOf(sub.techStack)],
+                ['SECURITY', '✓ SECURE', 'text-ok'],
+              ]}
+            />
+          </Card>
+
+          <Card className="p-6">
+            <h2 className={h2}>Details</h2>
+            <Rows
+              rows={[
+                ['Submitted', new Date(sub.createdAt).toLocaleDateString()],
+                ['Updated', new Date(sub.updatedAt).toLocaleDateString()],
+                ['Language', repoMeta?.language || '—'],
+              ]}
+            />
+          </Card>
+
+          <Card className="p-6">
+            <h2 className={h2}>Technologies</h2>
             <div className="flex flex-wrap gap-1.5">
-              {sub.techStack?.map((t, i) => (
-                <span
-                  key={i}
-                  className="px-3 py-1 bg-outline/20 text-on-surface text-xs font-mono uppercase tracking-wider rounded-lg border border-outline/35"
-                >
-                  {t.tech}
-                </span>
-              ))}
-              {(!sub.techStack || sub.techStack.length === 0) && (
-                <span className="text-on-surface-variant text-xs font-mono">None specified</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {sub.adminNotes && (
-          <div className="mb-8 p-6 bg-surface-container-high border border-outline/50 rounded-2xl">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-3">Admin Notes</h3>
-            <p className="text-on-surface text-sm">{sub.adminNotes}</p>
-          </div>
-        )}
-
-        <div className="mb-8 border border-outline/50 rounded-2xl overflow-hidden bg-surface-container shadow-lg">
-          <div className="px-6 py-4 bg-surface-container-high border-b border-outline/50 flex items-center justify-between font-mono text-xs text-on-surface-variant">
-            <div className="flex items-center gap-2 font-bold text-on-surface">
-              <span className="material-symbols-outlined text-[16px] text-primary">menu_book</span>
-              <span>README.md</span>
-            </div>
-          </div>
-          <div className="p-6 md:p-10 bg-surface">
-            <article className="github-readme">
-              {readme ? (
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={[rehypeRaw]}
-                  components={{
-                    img: ({ src, alt, ...props }) => {
-                      let resolved = typeof src === 'string' ? src : undefined
-                      if (resolved && !resolved.startsWith('http://') && !resolved.startsWith('https://') && !resolved.startsWith('data:')) {
-                        resolved = `${rawBaseUrl}/${resolved}`
-                      }
-                      return <img src={resolved} alt={alt || ''} loading="lazy" {...props} />
-                    },
-                  }}
-                >
-                  {readme}
-                </ReactMarkdown>
+              {sub.techStack?.length ? (
+                sub.techStack.map((t, i) => <span key={i} className={tagClass}>{t.tech}</span>)
               ) : (
-                <p className="text-on-surface-variant font-mono text-sm">Loading README...</p>
+                <span className="text-sm text-dim">None specified</span>
               )}
-            </article>
-          </div>
-        </div>
-
-        {sub.status === 'pending' && (
-          <div className="mb-8 p-6 bg-surface-container border border-outline/50 rounded-2xl">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-4 border-b border-outline/30 pb-3">
-              Actions
-            </h3>
-            <div className="flex gap-3">
-              <button
-                onClick={() => updateStatus('approved')}
-                disabled={updating}
-                className="px-6 py-3 bg-primary text-on-primary font-bold rounded-xl text-sm hover:opacity-90 transition-opacity font-mono text-xs uppercase tracking-wider disabled:opacity-50"
-              >
-                {updating ? 'Updating...' : 'Approve'}
-              </button>
-              <button
-                onClick={() => updateStatus('rejected')}
-                disabled={updating}
-                className="px-6 py-3 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider disabled:opacity-50"
-              >
-                {updating ? 'Updating...' : 'Reject'}
-              </button>
-              <Link
-                href="/admin/submissions"
-                className="px-6 py-3 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider"
-              >
-                ← Back to List
-              </Link>
             </div>
-          </div>
-        )}
+          </Card>
 
-        {sub.status !== 'pending' && (
-          <div className="flex gap-3">
-            <Link
-              href="/admin/submissions"
-              className="px-6 py-3 bg-surface border border-outline text-on-surface rounded-xl text-sm hover:bg-surface-container transition-colors font-mono text-xs uppercase tracking-wider"
-            >
-              ← Back to List
-            </Link>
-          </div>
-        )}
-      </main>
-    </div>
+          {sub.adminNotes && (
+            <Card className="p-6">
+              <h2 className={h2}>Admin Notes</h2>
+              <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-muted">{sub.adminNotes}</p>
+            </Card>
+          )}
+        </aside>
+      </div>
+    </AdminShell>
   );
 }

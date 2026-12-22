@@ -12,9 +12,22 @@ export async function GET(request: Request) {
     const { results } = await db.prepare('SELECT * FROM members ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(limit, offset).all()
     const docs = results.map(mapMember)
 
-    const countResult = await db.prepare('SELECT COUNT(*) as total FROM members').first()
+    // Approving an application stores the role as a prefix on the bio.
+    const counts = await db.prepare(
+      `SELECT COUNT(*) as total,
+              COUNT(CASE WHEN bio LIKE '[VOLUNTEER]%' THEN 1 END) as volunteers,
+              COUNT(CASE WHEN bio LIKE '[MENTOR]%' THEN 1 END) as mentors
+       FROM members`
+    ).first()
 
-    return jsonResponse({ docs, total: (countResult?.total as number) || 0, limit, offset })
+    return jsonResponse({
+      docs,
+      total: (counts?.total as number) || 0,
+      volunteers: (counts?.volunteers as number) || 0,
+      mentors: (counts?.mentors as number) || 0,
+      limit,
+      offset,
+    })
   } catch (e) {
     return errorResponse((e as Error).message, 500)
   }

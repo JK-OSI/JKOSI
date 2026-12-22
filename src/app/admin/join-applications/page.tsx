@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import AdminShell, { AdminLoading } from '@/components/admin/AdminShell';
+import { actionClass, tagClass } from '@/components/admin/styles';
+import Card from '@/components/ui/Card';
+import Chip from '@/components/ui/Chip';
+import StatusBadge from '@/components/ui/StatusBadge';
+import { cx } from '@/components/ui/cx';
 
 interface JoinApplication {
   id: string;
@@ -22,6 +27,8 @@ export default function AdminJoinApplications() {
   const [applications, setApplications] = useState<JoinApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<{ email: string } | null>(null);
+
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   const [roleFilter, setRoleFilter] = useState<'All' | 'Volunteer' | 'Mentor'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'pending' | 'approved' | 'rejected'>('All');
@@ -81,7 +88,6 @@ export default function AdminJoinApplications() {
   }
 
   async function deleteApplication(id: string) {
-    if (!confirm('Are you sure you want to delete this application?')) return;
     const token = localStorage.getItem('jkosi-admin-token');
     try {
       const res = await fetch(`/api/join/${id}`, {
@@ -90,6 +96,7 @@ export default function AdminJoinApplications() {
       });
       if (res.ok) {
         setApplications((prev) => prev.filter((app) => app.id !== id));
+        setConfirmDelete(null);
       }
     } catch (err) {
       console.error('Failed to delete application:', err);
@@ -112,252 +119,114 @@ export default function AdminJoinApplications() {
   const volunteerCount = applications.filter((a) => a.role === 'Volunteer').length;
   const approvedCount = applications.filter((a) => a.status === 'approved').length;
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-on-surface-variant font-mono">Loading Join Applications...</p>
-      </div>
-    );
-  }
+  if (loading) return <AdminLoading text="Loading Join Applications..." />;
+
+  const stats: [label: string, value: number, tone: string][] = [
+    ['Pending', pendingCount, 'text-warn'],
+    ['Mentors', mentorCount, 'text-accent-soft'],
+    ['Volunteers', volunteerCount, 'text-accent-soft'],
+    ['Approved', approvedCount, 'text-ok'],
+  ];
 
   return (
-    <div className="min-h-screen bg-background text-on-surface">
-      {/* Header / Nav */}
-      <header className="border-b border-outline/50 bg-surface-container px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <h1 className="font-headline-md text-xl font-black text-on-surface">JKOSI Admin</h1>
-            <nav className="flex gap-3">
-              {[
-                { name: 'Submissions', href: '/admin/submissions' },
-                { name: 'Join Applications', href: '/admin/join-applications' },
-                { name: 'Repositories', href: '/admin/repositories' },
-                { name: 'Subscribers', href: '/admin/subscribers' },
-              ].map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`font-mono text-xs uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors ${
-                    item.href === '/admin/join-applications'
-                      ? 'bg-primary text-on-primary font-bold'
-                      : 'text-on-surface-variant hover:text-primary'
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-on-surface-variant font-mono">{user?.email}</span>
-            <button
-              onClick={handleLogout}
-              className="text-sm text-primary hover:underline font-mono"
-            >
-              Logout
-            </button>
-          </div>
+    <AdminShell active="join-applications" userEmail={user?.email ?? null} counts={{ 'join-applications': pendingCount }} onLogout={handleLogout}>
+      <h1 className="font-display text-[28px] leading-tight font-bold tracking-[-0.03em] text-fg">Mentors &amp; Volunteers Applications</h1>
+      <p className="mt-2 text-[15px] text-muted">Review and approve community members applying as mentors or volunteers.</p>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        {stats.map(([label, value, tone]) => (
+          <span key={label} className={cx('rounded-lg border border-line bg-card px-3 py-1.5 font-mono text-xs', tone)}>{label}: {value}</span>
+        ))}
+      </div>
+
+      <div className="mt-6 mb-6 flex flex-col gap-3 border-y border-line py-4 xl:flex-row xl:gap-8">
+        <div role="group" aria-label="Role" className="flex flex-wrap items-center gap-2">
+          <span className="w-14 shrink-0 font-mono text-xs text-dim xl:w-auto">Role:</span>
+          {(['All', 'Mentor', 'Volunteer'] as const).map((r) => (
+            <Chip key={r} active={roleFilter === r} onClick={() => setRoleFilter(r)}>{r}</Chip>
+          ))}
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div>
-            <h2 className="font-headline-md text-2xl font-bold text-on-surface">
-              Mentors & Volunteers Applications
-            </h2>
-            <p className="text-sm text-on-surface-variant">
-              Review and approve community members applying as mentors or volunteers.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1.5 rounded-full bg-yellow-500/10 text-yellow-500 font-mono text-xs font-bold">
-              Pending: {pendingCount}
-            </span>
-            <span className="px-3 py-1.5 rounded-full bg-primary/10 text-primary font-mono text-xs font-bold">
-              Mentors: {mentorCount}
-            </span>
-            <span className="px-3 py-1.5 rounded-full bg-primary-fixed/20 text-primary font-mono text-xs font-bold">
-              Volunteers: {volunteerCount}
-            </span>
-            <span className="px-3 py-1.5 rounded-full bg-green-500/10 text-green-500 font-mono text-xs font-bold">
-              Approved: {approvedCount}
-            </span>
-          </div>
+        <div role="group" aria-label="Status" className="flex flex-wrap items-center gap-2">
+          <span className="w-14 shrink-0 font-mono text-xs text-dim xl:w-auto">Status:</span>
+          {(['All', 'pending', 'approved', 'rejected'] as const).map((s) => (
+            <Chip key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>{s}</Chip>
+          ))}
         </div>
+      </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-4 mb-8 p-4 bg-surface-container border border-outline/50 rounded-2xl">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs uppercase text-on-surface-variant">Role:</span>
-            {(['All', 'Mentor', 'Volunteer'] as const).map((r) => (
-              <button
-                key={r}
-                onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1 rounded-lg font-mono text-xs transition-colors ${
-                  roleFilter === r
-                    ? 'bg-primary text-on-primary font-bold'
-                    : 'bg-surface text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 md:ml-auto">
-            <span className="font-mono text-xs uppercase text-on-surface-variant">Status:</span>
-            {(['All', 'pending', 'approved', 'rejected'] as const).map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1 rounded-lg font-mono text-xs uppercase transition-colors ${
-                  statusFilter === s
-                    ? 'bg-primary text-on-primary font-bold'
-                    : 'bg-surface text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* List of Applications */}
-        {filteredApplications.length === 0 ? (
-          <div className="text-center py-20 bg-surface-container border border-outline/50 rounded-2xl text-on-surface-variant">
-            <span className="material-symbols-outlined text-4xl mb-2 text-primary opacity-60">inbox</span>
-            <p className="font-mono text-sm">No applications found matching your criteria</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredApplications.map((app) => (
-              <div
-                key={app.id}
-                className="bg-surface-container border border-outline/50 rounded-2xl p-6 shadow-sm hover:border-outline transition-colors"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                      <h3 className="font-headline-md text-lg font-bold text-on-surface">
-                        {app.fullName}
-                      </h3>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider ${
-                          app.role === 'Mentor'
-                            ? 'bg-primary/20 text-primary border border-primary/30'
-                            : 'bg-primary-fixed/20 text-primary border border-primary-fixed/30'
-                        }`}
-                      >
+      {filteredApplications.length === 0 ? (
+        <Card className="px-6 py-20 text-center">
+          <p className="font-mono text-sm text-muted">No applications found matching your criteria</p>
+        </Card>
+      ) : (
+        <ul className="grid gap-4">
+          {filteredApplications.map((app) => (
+            <li key={app.id}>
+              <Card className="p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h2 className="font-display text-lg font-semibold tracking-[-0.02em] break-words text-fg">{app.fullName}</h2>
+                      <span className={cx('rounded-[5px] border px-1.5 py-0.5 font-mono text-[11px]', app.role === 'Mentor' ? 'border-[#4a2a17] bg-accent-deep text-accent-soft' : 'border-[#1f3a2a] text-[#9fe3b8]')}>
                         {app.role}
                       </span>
                     </div>
-
-                    <div className="flex flex-wrap gap-4 text-xs font-mono text-on-surface-variant">
-                      <span>✉ {app.email}</span>
-                      {app.githubUsername && <span>🐙 @{app.githubUsername}</span>}
-                      {app.location && <span>📍 {app.location}</span>}
-                      <span>📅 {new Date(app.createdAt).toLocaleDateString()}</span>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted">
+                      <span className="break-all">{app.email}</span>
+                      {app.githubUsername && <span>@{app.githubUsername}</span>}
+                      {app.location && <span>{app.location}</span>}
+                      <span className="text-dim">{new Date(app.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
-
-                  <span
-                    className={`px-3 py-1 rounded-full font-mono text-xs uppercase tracking-wider font-bold ${
-                      app.status === 'pending'
-                        ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/30'
-                        : app.status === 'approved'
-                        ? 'bg-green-500/10 text-green-500 border border-green-500/30'
-                        : 'bg-red-500/10 text-red-500 border border-red-500/30'
-                    }`}
-                  >
-                    {app.status}
-                  </span>
+                  <StatusBadge status={app.status} className="shrink-0" />
                 </div>
 
-                {/* Skills */}
                 {app.skills && (
-                  <div className="mb-4">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant block mb-1">
-                      Skills & Expertise:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {app.skills.split(',').map((skill, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className="px-2.5 py-1 bg-surface border border-outline/30 text-primary font-mono text-xs rounded-lg"
-                        >
-                          {skill.trim()}
-                        </span>
-                      ))}
+                  <div className="mt-5">
+                    <span className="font-mono text-[11px] text-dim">Skills &amp; Expertise:</span>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {app.skills.split(',').map((skill, i) => <span key={i} className={tagClass}>{skill.trim()}</span>)}
                     </div>
                   </div>
                 )}
 
-                {/* Bio */}
                 {app.bio && (
-                  <div className="mb-4 bg-surface/50 p-4 rounded-xl border border-outline/30">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant block mb-1">
-                      Applicant Bio:
-                    </span>
-                    <p className="text-on-surface text-sm leading-relaxed whitespace-pre-wrap">
-                      {app.bio}
-                    </p>
+                  <div className="mt-5">
+                    <span className="font-mono text-[11px] text-dim">Applicant Bio:</span>
+                    <p className="mt-1.5 max-w-[760px] text-sm leading-relaxed break-words whitespace-pre-wrap text-[#d4d4d4]">{app.bio}</p>
                   </div>
                 )}
 
-                {/* Action Buttons */}
-                <div className="flex items-center justify-between pt-4 border-t border-outline/30">
-                  <div className="flex gap-3">
-                    {app.status === 'pending' ? (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+                  <div className="flex gap-2">
+                    {app.status === 'pending' && (
                       <>
-                        <button
-                          onClick={() => updateStatus(app.id, 'approved')}
-                          className="px-5 py-2 bg-primary text-on-primary font-bold rounded-xl text-xs uppercase font-mono tracking-wider hover:opacity-90 transition-opacity shadow-md shadow-primary/20 cursor-pointer"
-                        >
-                          Approve Application
-                        </button>
-                        <button
-                          onClick={() => updateStatus(app.id, 'rejected')}
-                          className="px-5 py-2 bg-surface border border-outline/50 text-on-surface rounded-xl text-xs uppercase font-mono tracking-wider hover:bg-surface-container-high transition-colors cursor-pointer"
-                        >
-                          Reject
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        {app.status === 'approved' ? (
-                          <button
-                            onClick={() => updateStatus(app.id, 'rejected')}
-                            className="px-5 py-2 bg-red-500/10 text-red-400 border border-red-500/40 rounded-xl text-xs uppercase font-mono tracking-wider hover:bg-red-500 hover:text-white transition-colors cursor-pointer"
-                          >
-                            Disapprove
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => updateStatus(app.id, 'approved')}
-                            className="px-5 py-2 bg-primary/10 text-primary border border-primary/40 rounded-xl text-xs uppercase font-mono tracking-wider hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
-                          >
-                            Approve
-                          </button>
-                        )}
+                        <button type="button" onClick={() => updateStatus(app.id, 'approved')} className={actionClass('ok')}>Approve Application</button>
+                        <button type="button" onClick={() => updateStatus(app.id, 'rejected')} className={actionClass()}>Reject</button>
                       </>
                     )}
+                    {app.status === 'approved' && (
+                      <button type="button" onClick={() => updateStatus(app.id, 'rejected')} className={actionClass()}>Disapprove</button>
+                    )}
+                    {app.status === 'rejected' && (
+                      <button type="button" onClick={() => updateStatus(app.id, 'approved')} className={actionClass('ok')}>Approve</button>
+                    )}
                   </div>
-
-                  <button
-                    onClick={() => deleteApplication(app.id)}
-                    className="text-red-400 hover:text-red-500 font-mono text-xs uppercase hover:underline cursor-pointer"
-                  >
-                    Delete
-                  </button>
+                  {confirmDelete === app.id ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="mr-1 text-[13px] text-bad">Are you sure you want to delete this application?</span>
+                      <button type="button" onClick={() => deleteApplication(app.id)} className={actionClass('bad')}>Confirm</button>
+                      <button type="button" onClick={() => setConfirmDelete(null)} className={actionClass()}>Cancel</button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmDelete(app.id)} className={actionClass('bad')}>Delete</button>
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AdminShell>
   );
 }

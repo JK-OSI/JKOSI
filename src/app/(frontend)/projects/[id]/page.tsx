@@ -1,9 +1,14 @@
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeRaw from 'rehype-raw'
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
+import Avatar from "@/components/ui/Avatar";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Icon from "@/components/ui/Icon";
+import Kicker from "@/components/ui/Kicker";
+import ProjectCard from "@/components/ui/ProjectCard";
+import ReadmeCard from "@/components/ui/ReadmeCard";
+import { toCardProject, type Repo } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
@@ -148,256 +153,146 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
   };
 
   const suggestedDocs = await fetchSuggestedProjects(id);
-  const suggestedProjects = suggestedDocs.map((d: any) => {
-    const username = d.owner?.githubUsername || 'anonymous';
-    return {
-      id: String(d.id),
-      name: d.name,
-      desc: d.description || '',
-      category: d.category || 'Web',
-      stars: String(d.stars || 0),
-      author: username,
-      authorImage: `https://github.com/${username.replace(/^@/, '')}.png`,
-    };
-  });
+  const suggestedProjects = (suggestedDocs as Repo[]).map(toCardProject);
+  const authorHandle = project.author.replace(/^@/, '');
+  const license = project.tags.includes("GPL-3.0") ? "GPL-3.0" : project.tags.includes("Apache 2.0") ? "Apache-2.0" : "MIT";
 
   return (
     <>
-      <Navbar activePage="directory" isFixed={true} />
+      <Navbar active="directory" />
+      <main id="main" className="flex-grow">
+        <div className="mx-auto max-w-[1200px] px-6 pt-8 md:pt-10">
+          <nav aria-label="Breadcrumb" className="font-mono text-xs text-dim">
+            <Link href="/projects" className="transition-colors hover:text-fg">
+              Directory
+            </Link>{' '}
+            / <span className="text-muted">{project.name}</span>
+          </nav>
 
-      <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative">
-        <div className="bloom-overlay bloom-moss"></div>
-        <div className="bloom-overlay bloom-saffron"></div>
-
-        <nav className="mb-6 font-mono text-[11px] uppercase tracking-widest text-on-surface-variant relative z-10">
-          <Link href="/projects" className="hover:text-primary transition-colors">
-            Directory
-          </Link>{' '}
-          / <span className="text-secondary">{project.name}</span>
-        </nav>
-
-        <section className="mb-12 bg-surface-container-low border border-outline/50 p-8 md:p-12 rounded-2xl relative z-10 shadow-lg">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-lg">
-            <div>
-              <div className="flex items-center gap-sm mb-4">
-                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold uppercase tracking-wider">
-                  {project.category}
-                </span>
-                <span className="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-mono text-[11px] uppercase tracking-wider">
-                  {project.version}
-                </span>
+          <header className="flex flex-col gap-6 border-b border-line pt-7 pb-9 md:flex-row md:items-end md:gap-6">
+            <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-2xl border border-line-strong bg-gradient-to-br from-accent-deep to-[#140a05] text-2xl text-accent md:size-[72px]">
+              <Icon name="code" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="rounded-[5px] bg-accent-deep px-2 py-[3px] font-mono text-[11px] text-accent">{project.category}</span>
+                <span className="rounded-md border border-line-strong px-2 py-[3px] font-mono text-xs text-muted">{project.version}</span>
               </div>
-              <h1 className="font-headline-xl text-4xl md:text-5xl text-on-surface font-black tracking-tight leading-none mb-4 flex items-center gap-sm">
+              <h1 className="mt-2.5 font-display text-[36px] leading-[1.05] font-bold tracking-[-0.045em] break-words text-fg md:text-[52px]">
                 {project.name}
-                <span className="material-symbols-outlined text-primary text-3xl">{project.icon}</span>
               </h1>
-              <p className="text-on-surface-variant text-body-lg max-w-[720px] leading-relaxed">
-                {project.desc}
-              </p>
+              {project.desc && <p className="mt-3 max-w-[680px] text-base leading-relaxed text-muted md:text-[17px]">{project.desc}</p>}
             </div>
-
-            <div className="flex flex-wrap gap-sm md:flex-col min-w-[200px]">
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full px-6 py-3 bg-primary text-on-primary font-bold text-label-md rounded-full shadow-md text-center flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-              >
-                <span className="material-symbols-outlined text-sm">code</span> Repository
-              </a>
+            <div className="flex shrink-0 gap-2.5">
+              <Button href={project.githubUrl} external>
+                <Icon name="github" /> Repository
+              </Button>
               {project.demoUrl && (
-                <a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full px-6 py-3 bg-transparent border border-outline text-on-surface font-bold text-label-md rounded-full text-center flex items-center justify-center gap-2 hover:bg-surface-container/40 transition-colors"
-                >
-                  <span className="material-symbols-outlined text-sm">language</span> Live Demo
-                </a>
+                <Button href={project.demoUrl} external variant="ghost">
+                  <Icon name="external" /> Live Demo
+                </Button>
               )}
             </div>
-          </div>
-        </section>
+          </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-lg relative z-10 mb-12">
-          <div className="bento-card-premium p-8 rounded-2xl bg-surface-container-high flex flex-col justify-between">
-            <div>
-              <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-6 border-b border-outline pb-4">
-                Maintainer
-              </h3>
-              <a
-                href={`https://github.com/${project.author.replace(/^@/, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-sm mb-6 group"
-              >
-                <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-primary/30 ring-4 ring-primary/5 shadow-md flex items-center justify-center bg-primary/10 transition-transform group-hover:scale-105 duration-200">
-                  {project.authorImage ? (
-                    <img
-                      src={project.authorImage}
-                      alt={project.author}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-mono text-[14px] font-bold text-primary">
-                      {project.author.replace(/^@/, '').slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <span className="font-black text-on-surface text-base group-hover:text-primary transition-colors group-hover:underline flex items-center gap-1">
-                    {project.author}
-                    <span className="material-symbols-outlined text-primary text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                  </span>
-                  <span className="block text-[9px] font-mono font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 rounded px-1.5 py-0.5 mt-1 inline-block w-fit">
-                    Maintainer
-                  </span>
-                </div>
-              </a>
-              <div className="bg-surface-container-low/40 p-4 rounded-xl border border-outline/35 mb-4">
-                <p className="text-on-surface-variant text-[11px] leading-relaxed italic">
-                  &ldquo;{project.authorBio}&rdquo;
-                </p>
-              </div>
-            </div>
+          <div className="grid gap-6 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <ReadmeCard markdown={project.readme} rawBaseUrl={rawBaseUrl} />
 
-            <div className="grid grid-cols-2 gap-sm pt-4 border-t border-outline/50 text-label-md">
-              <div>
-                <span className="block text-xs font-mono text-on-surface-variant uppercase tracking-wider mb-1">Stars</span>
-                <span className="flex items-center gap-1 font-mono font-bold text-on-surface">
-                  <span className="material-symbols-outlined text-[16px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                  {project.stars}
-                </span>
-              </div>
-              <div>
-                <span className="block text-xs font-mono text-on-surface-variant uppercase tracking-wider mb-1">Status</span>
-                <span className="font-mono font-bold text-primary">{project.status}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bento-card-premium p-8 rounded-2xl bg-surface-container-high font-mono">
-            <h3 className="text-xs uppercase tracking-widest text-secondary mb-6 border-b border-outline pb-4">Review Status</h3>
-            <div className="space-y-4 text-xs">
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">CI QUALITY</span>
-                <span className="text-primary font-bold">✓ PASS</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">DOCS AUDIT</span>
-                <span className="text-primary font-bold">✓ PASS</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">LICENSE</span>
-                <span className="text-primary font-bold">
-                  {project.tags.includes("GPL-3.0") ? "GPL-3.0" : project.tags.includes("Apache 2.0") ? "Apache-2.0" : "MIT"}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-on-surface-variant">SECURITY</span>
-                <span className="text-primary font-bold">✓ SECURE</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bento-card-premium p-8 rounded-2xl bg-surface-container-high">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-secondary mb-6 border-b border-outline pb-4">Technologies</h3>
-            <div className="flex flex-wrap gap-xs">
-              {project.tags.map((tag: string) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 bg-outline/20 text-on-surface text-xs font-mono uppercase tracking-wider rounded-lg border border-outline/35"
+            <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+              <Card className="p-5">
+                <h2 className="font-mono text-[11px] text-dim">Maintainer</h2>
+                <a
+                  href={`https://github.com/${authorHandle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3.5 flex items-center gap-3 rounded-lg transition-colors hover:text-accent"
                 >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
+                  <Avatar name={authorHandle} src={project.authorImage} size={44} />
+                  <span className="min-w-0">
+                    <b className="flex items-center gap-1.5 truncate font-display text-[15px] font-semibold text-fg">
+                      {project.author}
+                      <Icon name="check" label="Verified" className="text-sm text-ok" />
+                    </b>
+                    <span className="block text-xs text-dim">Maintainer</span>
+                  </span>
+                </a>
+                <p className="mt-4 border-t border-line pt-4 text-[13.5px] leading-relaxed text-muted">&ldquo;{project.authorBio}&rdquo;</p>
+              </Card>
 
-        <div className="relative z-10 border border-outline/50 rounded-2xl overflow-hidden bg-surface-container mb-20 shadow-lg">
-          <div className="px-6 py-4 bg-surface-container-high border-b border-outline/50 flex items-center justify-between font-mono text-xs text-on-surface-variant">
-            <div className="flex items-center gap-2 font-bold text-on-surface">
-              <span className="material-symbols-outlined text-[16px] text-primary">menu_book</span>
-              <span>README.md</span>
-            </div>
-          </div>
-          <div className="p-6 md:p-12 bg-surface">
-            <article className="github-readme">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeRaw]}
-                components={{
-                  img: ({ src, alt, ...props }) => {
-                    let resolved = typeof src === 'string' ? src : undefined
-                    if (resolved && !resolved.startsWith('http://') && !resolved.startsWith('https://') && !resolved.startsWith('data:')) {
-                      resolved = `${rawBaseUrl}/${resolved}`
-                    }
-                    return <img src={resolved} alt={alt || ''} loading="lazy" {...props} />
-                  },
-                }}
-              >
-                {project.readme}
-              </ReactMarkdown>
-            </article>
+              <Card className="grid grid-cols-2 divide-x divide-line">
+                <div className="p-5">
+                  <h2 className="font-mono text-[11px] text-dim">Stars</h2>
+                  <p className="mt-2 inline-flex items-center gap-1.5 font-display text-[28px] font-bold tracking-[-0.04em] text-fg">
+                    <Icon name="star" className="text-lg text-accent" />
+                    {project.stars}
+                  </p>
+                </div>
+                <div className="p-5">
+                  <h2 className="font-mono text-[11px] text-dim">Status</h2>
+                  <p className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#1f3a2a] bg-[#0b1710] px-2.5 py-1 font-mono text-xs text-ok">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                    {project.status}
+                  </p>
+                </div>
+              </Card>
+
+              <Card className="p-5">
+                <h2 className="font-mono text-[11px] text-dim">Review Status</h2>
+                <dl className="mt-3 divide-y divide-line font-mono text-xs">
+                  {[
+                    ["CI QUALITY", "✓ PASS"],
+                    ["DOCS AUDIT", "✓ PASS"],
+                    ["LICENSE", license],
+                    ["SECURITY", "✓ SECURE"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between py-2.5">
+                      <dt className="text-muted">{k}</dt>
+                      <dd className="text-ok">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+
+              {project.tags.length > 0 && (
+                <Card className="p-5">
+                  <h2 className="font-mono text-[11px] text-dim">Technologies</h2>
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {project.tags.map((tag: string) => (
+                      <li key={tag} className="rounded-[5px] border border-line-strong px-2 py-0.5 font-mono text-[11px] text-[#a3a3a3]">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </aside>
           </div>
         </div>
 
         {suggestedProjects.length > 0 && (
-          <section className="relative z-10 border-t border-outline pt-16">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
-              <div>
-                <span className="text-primary font-bold text-label-md tracking-wider uppercase block mb-2 font-mono">
-                  02 — Explore
-                </span>
-                <h2 className="font-headline-lg text-headline-lg text-on-surface">Suggested Projects</h2>
-              </div>
-              <Link
-                href="/projects"
-                className="text-primary font-bold text-label-md border-b-2 border-primary/30 hover:border-primary pb-1 transition-all duration-200 flex items-center gap-1 font-mono tracking-wider"
-              >
-                DIRECTORY INDEX <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-lg">
-              {suggestedProjects.map((sProj: { id: string; name: string; desc: string; category: string; stars: string; author: string; authorImage?: string }) => (
-                <div key={sProj.id} className="project-card bento-card-premium rounded-2xl overflow-hidden flex flex-col h-full bg-surface-container justify-between">
-                  <div className="p-8 flex-grow">
-                    <div className="flex justify-between items-start mb-6">
-                      <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold uppercase tracking-wider">
-                        {sProj.category}
-                      </span>
-                      <span className="flex items-center gap-1 text-on-surface-variant font-mono text-label-sm">
-                        <span className="material-symbols-outlined text-[16px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>{' '}
-                        {sProj.stars}
-                      </span>
-                    </div>
-                    <h3 className="font-headline-md text-2xl text-on-surface mb-3 font-bold">{sProj.name}</h3>
-                    <p className="text-on-surface-variant text-body-md line-clamp-3 leading-relaxed mb-6">{sProj.desc}</p>
-                  </div>
-                  <div className="px-8 py-4 bg-surface border-t border-outline/50 flex items-center justify-between">
-                    <div className="flex items-center gap-sm">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center font-mono text-[10px] font-bold text-primary border border-primary/20">
-                        {sProj.author.slice(0, 2).toUpperCase()}
-                      </div>
-                      <span className="font-mono text-xs text-secondary">{sProj.author}</span>
-                    </div>
-                    <Link
-                      className="text-xs font-mono font-bold text-primary uppercase bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1"
-                      href={`/projects/${sProj.id}`}
-                    >
-                      View <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </Link>
-                  </div>
+          <section className="mt-10 border-t border-line">
+            <div className="mx-auto max-w-[1200px] px-6 py-16 md:py-[100px]">
+              <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <Kicker>02 — Explore</Kicker>
+                  <h2 className="mt-4 font-display text-[32px] leading-[1.05] font-bold tracking-[-0.04em] text-fg md:text-[48px]">Suggested Projects</h2>
                 </div>
-              ))}
+                <Button href="/projects" variant="ghost">
+                  DIRECTORY INDEX <Icon name="arrow-right" />
+                </Button>
+              </div>
+              <ul className="grid gap-4 md:grid-cols-3">
+                {suggestedProjects.map((sProj) => (
+                  <li key={sProj.id} className="min-w-0">
+                    <ProjectCard project={sProj} linkLabel="View" />
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
         )}
       </main>
-
-      <Footer variant="projects" />
+      <Footer />
     </>
   );
 }

@@ -1,76 +1,60 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import type { ReactNode } from "react";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
+import Card from "@/components/ui/Card";
+import PageHeader from "@/components/ui/PageHeader";
+
+const code = (t: string) => <code className="rounded-[5px] border border-line-strong bg-[#141414] px-1.5 py-0.5 font-mono text-[13px] text-[#d4d4d4]">{t}</code>;
+
+const CRITERIA: { n: string; title: string; file: string; body: ReactNode }[] = [
+  { n: "1", title: "Valid Open Source License", file: "LICENSE", body: <>Your project must include a standard open-source license (such as MIT, Apache 2.0, GPL v3, or BSD) located in a root-level {code("LICENSE")} file. Closed-source or proprietary code is not accepted.</> },
+  { n: "2", title: "Comprehensive README.md", file: "README.md", body: <>The repository must contain a {code("README.md")} in the root directory detailing what the project does, installation commands, dependency configuration, and usage examples.</> },
+  { n: "3", title: "No Hardcoded Secrets", file: ".env.template", body: <>Repositories must be free of committed API keys, passwords, database credentials, or secret tokens. Use environment variables (e.g. {code(".env.template")}) for configuration settings.</> },
+  { n: "4", title: "Originality & Functional Utility", file: "src/", body: "Simple boilerplate projects, default tutorial copies, or forks without new commits are not accepted. The project should have functional code solving a real-world utility or contributing to a framework." },
+];
+
+const h2 = "font-display text-[28px] leading-tight font-bold tracking-[-0.04em] text-fg md:text-[40px]";
 
 export default function GuidelinesPage() {
   return (
-    <div className="bg-background text-on-background min-h-screen relative overflow-x-hidden">
-      <Navbar activePage="guidelines" isFixed={true} />
-
-      <main className="flex-grow w-full max-w-container-max mx-auto px-lg py-xl mt-16 relative min-h-[800px] flex flex-col justify-center items-center">
-        {/* Soft atmospheric blooms */}
-        <div className="bloom-overlay bloom-moss opacity-15"></div>
-        <div className="bloom-overlay bloom-saffron opacity-15"></div>
-
-        {/* Header Section */}
-        <section className="mb-12 text-center relative z-10 max-w-[620px]">
-          <span className="text-primary font-bold text-label-md tracking-wider uppercase block mb-2 font-mono">
-            02 — Guidelines
-          </span>
-          <h1 className="font-headline-xl text-4xl md:text-5xl text-on-surface font-black tracking-tight leading-none text-glow mb-4">
-            Ecosystem Standards
-          </h1>
-          <p className="text-on-surface-variant font-body-lg text-sm">
-            Read the submission criteria and code health rules required to be cataloged in the J&amp;K Open Source Initiative.
+    <>
+      <Navbar />
+      <main id="main" className="flex-grow">
+        <PageHeader
+          kicker="02 — Guidelines"
+          title="Ecosystem Standards"
+          subtitle="Read the submission criteria and code health rules required to be cataloged in the J&K Open Source Initiative."
+          grid
+        />
+        <section className="mx-auto max-w-[1200px] px-6 py-16 md:py-[100px]">
+          <h2 className={h2}>Repository Submission Criteria</h2>
+          <p className="mt-4 max-w-[760px] text-base leading-relaxed text-muted md:text-[17px]">
+            To keep our directory high-quality and safe, all submitted repositories undergo a structural vetting check by admins and community maintainers. Make sure your repository meets the following four standards before submitting:
           </p>
-        </section>
-
-        {/* Content Card */}
-        <div className="w-full max-w-[800px] relative z-10">
-          <div className="bento-card-premium p-8 md:p-12 rounded-3xl bg-surface-container border border-outline/50 shadow-xl space-y-6">
-            <h2 className="font-bold text-2xl text-primary font-mono tracking-wide">Repository Submission Criteria</h2>
-            <p className="text-on-surface-variant text-sm leading-relaxed">
-              To keep our directory high-quality and safe, all submitted repositories undergo a structural vetting check by admins and community maintainers. Make sure your repository meets the following four standards before submitting:
-            </p>
-
-            <div className="space-y-4 text-sm text-on-surface-variant">
-              <div className="p-4 bg-surface-container-low rounded-xl border border-outline/30 space-y-1">
-                <h4 className="font-bold text-on-surface font-mono text-primary">1. Valid Open Source License</h4>
-                <p className="text-xs leading-relaxed">
-                  Your project must include a standard open-source license (such as MIT, Apache 2.0, GPL v3, or BSD) located in a root-level <code>LICENSE</code> file. Closed-source or proprietary code is not accepted.
-                </p>
-              </div>
-
-              <div className="p-4 bg-surface-container-low rounded-xl border border-outline/30 space-y-1">
-                <h4 className="font-bold text-on-surface font-mono text-primary">2. Comprehensive README.md</h4>
-                <p className="text-xs leading-relaxed">
-                  The repository must contain a <code>README.md</code> in the root directory detailing what the project does, installation commands, dependency configuration, and usage examples.
-                </p>
-              </div>
-
-              <div className="p-4 bg-surface-container-low rounded-xl border border-outline/30 space-y-1">
-                <h4 className="font-bold text-on-surface font-mono text-primary">3. No Hardcoded Secrets</h4>
-                <p className="text-xs leading-relaxed">
-                  Repositories must be free of committed API keys, passwords, database credentials, or secret tokens. Use environment variables (e.g. <code>.env.template</code>) for configuration settings.
-                </p>
-              </div>
-
-              <div className="p-4 bg-surface-container-low rounded-xl border border-outline/30 space-y-1">
-                <h4 className="font-bold text-on-surface font-mono text-primary">4. Originality & Functional Utility</h4>
-                <p className="text-xs leading-relaxed">
-                  Simple boilerplate projects, default tutorial copies, or forks without new commits are not accepted. The project should have functional code solving a real-world utility or contributing to a framework.
-                </p>
-              </div>
-            </div>
-
-            <h2 className="font-bold text-2xl text-primary font-mono tracking-wide pt-4">Community Code of Conduct</h2>
-            <p className="text-on-surface-variant text-sm leading-relaxed">
+          <ol className="mt-10 grid gap-4 md:grid-cols-2">
+            {CRITERIA.map((c) => (
+              <li key={c.n}>
+                <Card className="h-full p-7">
+                  <div className="flex items-center justify-between font-mono text-xs">
+                    <span className="text-accent">{c.n}.</span>
+                    <span aria-hidden="true" className="rounded-md border border-line-strong px-2 py-1 text-[11px] text-dim">{c.file}</span>
+                  </div>
+                  <h3 className="mt-6 font-display text-[21px] font-semibold tracking-[-0.03em] text-fg">{c.title}</h3>
+                  <p className="mt-2.5 text-[15px] leading-[1.7] text-muted">{c.body}</p>
+                </Card>
+              </li>
+            ))}
+          </ol>
+          <Card className="mt-4 p-7 md:p-10">
+            <h2 className="font-display text-[24px] font-bold tracking-[-0.03em] text-fg md:text-[30px]">Community Code of Conduct</h2>
+            <p className="relative z-10 mt-4 max-w-[760px] text-base leading-relaxed text-muted">
               We strive to build a healthy, welcoming environment for regional technology growth. We expect contributors to respect different viewpoints, offer constructives critiques on reviews, maintain a collaborative attitude, and prioritize clean code and regional mentorship.
             </p>
-          </div>
-        </div>
+            <div aria-hidden="true" className="pointer-events-none absolute -right-[120px] -bottom-[200px] size-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.18),transparent_65%)]" />
+          </Card>
+        </section>
       </main>
-
-      <Footer variant="home" />
-    </div>
+      <Footer />
+    </>
   );
 }
