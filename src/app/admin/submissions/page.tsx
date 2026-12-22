@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AdminShell, { AdminLoading } from '@/components/admin/AdminShell';
-import AdminTable, { cell } from '@/components/admin/AdminTable';
+import AdminTable, { cell, record, row } from '@/components/admin/AdminTable';
 import { actionClass, tagClass } from '@/components/admin/styles';
 import Chip from '@/components/ui/Chip';
 import StatusBadge, { type Status } from '@/components/ui/StatusBadge';
@@ -123,19 +123,19 @@ export default function AdminSubmissions() {
       </div>
       <AdminTable columns={COLUMNS} empty={submissions.length === 0 ? 'No submissions yet' : `No ${filter} submissions`}>
         {shown.map((sub) => (
-          <tbody key={sub.id} className="border-b border-line last:border-b-0">
-            <tr>
-              <td className={cell}>
+          <tbody key={sub.id} className={record}>
+            <tr className={row}>
+              <td className={cell} data-label="Project">
                 <span className="block break-words font-display text-[15px] font-semibold text-fg">{sub.projectName}</span>
                 <a href={sub.repoUrl} target="_blank" rel="noreferrer" title={sub.repoUrl} className="block truncate font-mono text-xs text-muted transition-colors hover:text-accent">{sub.repoUrl}</a>
               </td>
-              <td className={cell}>
+              <td className={cell} data-label="Submitter">
                 <span className="block truncate text-fg">{sub.fullName || sub.githubUsername || 'Unknown'}</span>
                 {sub.email && <span title={sub.email} className="block truncate font-mono text-xs text-muted">{sub.email}</span>}
               </td>
-              <td className={`${cell} font-mono text-xs text-muted`}>{new Date(sub.createdAt).toLocaleDateString()}</td>
-              <td className={cell}><StatusBadge status={sub.status as Status} /></td>
-              <td className={cell}>
+              <td className={`${cell} font-mono text-xs text-muted`} data-label="Submitted">{new Date(sub.createdAt).toLocaleDateString()}</td>
+              <td className={cell} data-label="Status"><StatusBadge status={sub.status as Status} /></td>
+              <td className={cell} data-label="Actions">
                 <div className="flex gap-2">
                   <Link href={`/admin/submissions/${sub.id}`} className={actionClass()}>Details</Link>
                   {sub.status === 'pending' && (
@@ -148,8 +148,8 @@ export default function AdminSubmissions() {
               </td>
             </tr>
             {(sub.description || sub.techStack?.length > 0) && (
-              <tr>
-                <td colSpan={COLUMNS.length} className="px-5 pb-4">
+              <tr className={row}>
+                <td colSpan={COLUMNS.length} className="col-span-full px-5 pb-4 max-xl:block">
                   {sub.description && <p className="line-clamp-2 max-w-[760px] break-words text-[13px] leading-relaxed text-muted">{sub.description}</p>}
                   {sub.techStack?.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap gap-1.5">

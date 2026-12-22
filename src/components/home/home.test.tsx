@@ -68,16 +68,32 @@ describe('Showcase', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  test('does not duplicate a short list', () => {
-    render(<Showcase projects={[repo(1), repo(2)]} />)
-    expect(screen.getAllByTestId('showcase-item')).toHaveLength(2)
+  test('a short list wraps instead of being cut off, and is not duplicated', () => {
+    render(<Showcase projects={[repo(1), repo(2), repo(3)]} />)
+    const items = screen.getAllByTestId('showcase-item')
+    expect(items).toHaveLength(3)
+    expect(items[0].parentElement).toHaveClass('flex-wrap')
   })
 
-  test('duplicates a long list for the loop and hides the copy', () => {
-    render(<Showcase projects={[1, 2, 3, 4, 5].map(repo)} />)
-    const items = screen.getAllByTestId('showcase-item')
-    expect(items).toHaveLength(10)
-    expect(screen.getByTestId('showcase-copy')).toHaveAttribute('aria-hidden', 'true')
+  test('the loop repeats a small list until half the track fills a wide screen, and hides the copies', () => {
+    render(<Showcase projects={[1, 2, 3, 4].map(repo)} />)
+    const copy = screen.getByTestId('showcase-copy')
+    expect(copy).toHaveAttribute('aria-hidden', 'true')
+    const all = screen.getAllByTestId('showcase-item').length
+    expect(all % 8).toBe(0) // two identical halves of whole lists
+    expect((all / 2) * 254).toBeGreaterThanOrEqual(2560)
+    expect(all - within(copy).getAllByTestId('showcase-item').length).toBe(4)
+  })
+
+  test('the loop runs at the same speed however many projects there are', () => {
+    const secondsPerItem = (n: number) => {
+      const { unmount } = render(<Showcase projects={Array.from({ length: n }, (_, i) => repo(i))} />)
+      const track = screen.getByTestId('showcase-track')
+      const value = parseFloat(track.style.animationDuration) / (screen.getAllByTestId('showcase-item').length / 2)
+      unmount()
+      return value
+    }
+    expect(secondsPerItem(5)).toBe(secondsPerItem(100))
   })
 })
 

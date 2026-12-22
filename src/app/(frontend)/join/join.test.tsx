@@ -68,4 +68,13 @@ describe('Join page', () => {
     expect(screen.getByRole('link', { name: 'Explore Directory' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit Another' })).toBeInTheDocument()
   })
+
+  test('a rejected step moves focus to the first invalid field', async () => {
+    stubFetch(() => new Promise(() => {}))
+    render(<JoinCommunity />)
+    await userEvent.click(screen.getByRole('button', { name: /Apply as Mentor/ }))
+    await screen.findByLabelText('Full Name')
+    await userEvent.click(screen.getByRole('button', { name: /Continue to Skills/ }))
+    expect(screen.getByLabelText('Full Name')).toHaveFocus()
+  })
 })

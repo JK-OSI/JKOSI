@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminShell, { AdminLoading } from '@/components/admin/AdminShell';
-import AdminTable, { cell } from '@/components/admin/AdminTable';
+import AdminTable, { cell, record, row } from '@/components/admin/AdminTable';
 
 interface Subscriber {
   id: string;
@@ -67,10 +67,10 @@ export default function AdminSubscribers() {
       <h1 className="mb-6 font-display text-[28px] font-bold tracking-[-0.03em] text-fg">Subscribers ({subs.length})</h1>
       <AdminTable columns={COLUMNS} empty="No subscribers yet">
         {subs.map((sub) => (
-          <tbody key={sub.id} className="border-b border-line last:border-b-0">
-            <tr>
-              <td className={`${cell} break-all text-fg`}>{sub.email}</td>
-              <td className={`${cell} font-mono text-xs text-muted`}>{new Date(sub.createdAt).toLocaleDateString()}</td>
+          <tbody key={sub.id} className={record}>
+            <tr className={row}>
+              <td className={`${cell} break-all text-fg`} data-label="Email">{sub.email}</td>
+              <td className={`${cell} font-mono text-xs text-muted`} data-label="Subscribed">{new Date(sub.createdAt).toLocaleDateString()}</td>
             </tr>
           </tbody>
         ))}

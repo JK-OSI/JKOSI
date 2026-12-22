@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminShell, { AdminLoading } from '@/components/admin/AdminShell';
-import AdminTable, { cell } from '@/components/admin/AdminTable';
+import AdminTable, { cell, record, row } from '@/components/admin/AdminTable';
 import { actionClass, tagClass } from '@/components/admin/styles';
 
 interface Repo {
@@ -19,7 +19,7 @@ interface Repo {
 }
 
 const COLUMNS = [
-  { key: 'repository', label: 'Repository', className: 'w-[380px]' },
+  { key: 'repository', label: 'Repository', className: 'w-[340px]' },
   { key: 'category', label: 'Category', className: 'w-[130px]' },
   { key: 'owner', label: 'Owner', className: 'w-[150px]' },
   { key: 'stars', label: 'Stars', className: 'w-[80px]' },
@@ -95,18 +95,18 @@ export default function AdminRepositories() {
       <h1 className="mb-6 font-display text-[28px] font-bold tracking-[-0.03em] text-fg">Repositories ({repos.length})</h1>
       <AdminTable columns={COLUMNS} empty="No repositories yet">
         {repos.map((repo) => (
-          <tbody key={repo.id} className="border-b border-line last:border-b-0">
-            <tr>
-              <td className={cell}>
+          <tbody key={repo.id} className={record}>
+            <tr className={row}>
+              <td className={cell} data-label="Repository">
                 <span className="block break-words font-display text-[15px] font-semibold text-fg">{repo.name}</span>
                 <a href={repo.url} target="_blank" rel="noreferrer" title={repo.url} className="block truncate font-mono text-xs text-muted transition-colors hover:text-accent">{repo.url}</a>
                 {repo.description && <p className="mt-2 line-clamp-2 break-words text-[13px] leading-relaxed text-muted">{repo.description}</p>}
               </td>
-              <td className={cell}><span className={tagClass}>{repo.category}</span></td>
-              <td className={`${cell} truncate text-fg`}>{repo.owner?.githubUsername || 'Unknown'}</td>
-              <td className={`${cell} font-mono text-xs text-muted`}>{repo.stars}</td>
-              <td className={`${cell} font-mono text-xs text-muted`}>{new Date(repo.createdAt).toLocaleDateString()}</td>
-              <td className={cell}>
+              <td className={cell} data-label="Category"><span className={tagClass}>{repo.category}</span></td>
+              <td className={`${cell} truncate text-fg`} data-label="Owner">{repo.owner?.githubUsername || 'Unknown'}</td>
+              <td className={`${cell} font-mono text-xs text-muted`} data-label="Stars">{repo.stars}</td>
+              <td className={`${cell} font-mono text-xs text-muted`} data-label="Added">{new Date(repo.createdAt).toLocaleDateString()}</td>
+              <td className={cell} data-label="Actions">
                 {confirmDelete === repo.id ? (
                   <div>
                     <p className="mb-2 text-[13px] text-bad">Delete this repository?</p>

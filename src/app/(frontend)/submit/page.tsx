@@ -11,6 +11,7 @@ import Icon from "@/components/ui/Icon";
 import Stepper from "@/components/ui/Stepper";
 import { TextAreaField, TextField } from "@/components/ui/Field";
 import { cx } from "@/components/ui/cx";
+import { showErrors } from "@/lib/focusInvalid";
 
 const GUIDELINES: [string, string][] = [
   ["Add an Open-Source License", "Include an OSI-approved licence such as Apache 2.0, MIT, GPLv3, AGPLv3, MPL 2.0, or BSD."],
@@ -83,7 +84,7 @@ export default function SubmitProject() {
     }
     
     if (Object.keys(stepErrors).length > 0) {
-      setErrors(stepErrors);
+      showErrors(() => setErrors(stepErrors));
       return;
     }
 
@@ -120,7 +121,7 @@ export default function SubmitProject() {
         }
       }
       if (Object.keys(stepErrors).length > 0) {
-        setErrors(stepErrors);
+        showErrors(() => setErrors(stepErrors));
         return;
       }
     }
@@ -163,7 +164,7 @@ export default function SubmitProject() {
     }
 
     if (Object.keys(finalErrors).length > 0) {
-      setErrors(finalErrors);
+      showErrors(() => setErrors(finalErrors));
       return;
     }
 
@@ -364,12 +365,13 @@ export default function SubmitProject() {
                       ) : (
                         <span />
                       )}
+                      {/* Distinct keys: a reused DOM button would turn into type="submit" mid-click and submit the form. */}
                       {currentStep < totalSteps ? (
-                        <Button onClick={handleNext}>
+                        <Button key="continue" onClick={handleNext}>
                           Continue <Icon name="arrow-right" />
                         </Button>
                       ) : (
-                        <Button type="submit" variant="orange" disabled={isSubmitting}>
+                        <Button key="launch" type="submit" variant="orange" disabled={isSubmitting}>
                           {isSubmitting ? "Submitting..." : "Launch Project"}
                         </Button>
                       )}

@@ -11,6 +11,7 @@ import Icon, { type IconName } from "@/components/ui/Icon";
 import Stepper from "@/components/ui/Stepper";
 import { TextAreaField, TextField } from "@/components/ui/Field";
 import { cx } from "@/components/ui/cx";
+import { showErrors } from "@/lib/focusInvalid";
 
 const ROLES: { role: "Volunteer" | "Mentor"; icon: IconName; title: string; body: string; points: [string, string] }[] = [
   {
@@ -99,7 +100,7 @@ export default function JoinCommunity() {
         }
       }
       if (Object.keys(stepErrors).length > 0) {
-        setErrors(stepErrors);
+        showErrors(() => setErrors(stepErrors));
         return;
       }
     }
@@ -139,7 +140,7 @@ export default function JoinCommunity() {
     }
 
     if (Object.keys(finalErrors).length > 0) {
-      setErrors(finalErrors);
+      showErrors(() => setErrors(finalErrors));
       return;
     }
 

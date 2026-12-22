@@ -59,6 +59,9 @@ describe('Submissions list', () => {
     expect(screen.getAllByText('Reads Kashmiri script.')).toHaveLength(2)
     expect(screen.getAllByText('Python')).toHaveLength(2)
     expect(screen.getByText('Pending: 1')).toBeInTheDocument()
+    // Below desktop width rows stack, so each cell must carry its own column label.
+    expect(screen.getByText('Koshur OCR').closest('td')).toHaveAttribute('data-label', 'Project')
+    expect(screen.getAllByText('pending')[0].closest('td')).toHaveAttribute('data-label', 'Status')
     expect(screen.getByText('Approved: 1')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Pending' }))

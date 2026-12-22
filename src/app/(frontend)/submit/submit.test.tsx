@@ -75,4 +75,29 @@ describe('Submit page', () => {
     await act(async () => resolve({ ok: true, json: async () => ({}) }))
     expect(await screen.findByText('Submission Successful!')).toBeInTheDocument()
   })
+
+  test('Launch Project is a new button, not the Continue button retyped mid-click', async () => {
+    await openForm()
+    fireEvent.change(screen.getByLabelText('Project Name'), { target: { value: 'Koshur OCR' } })
+    fireEvent.change(screen.getByLabelText('Repository Link'), { target: { value: 'https://github.com/a/koshur' } })
+    fireEvent.change(screen.getByLabelText('Project Description'), { target: { value: 'Reads Kashmiri script from images.' } })
+    await userEvent.click(screen.getByRole('button', { name: /^Continue/ }))
+    const next = screen.getByRole('button', { name: /^Continue/ })
+    await userEvent.click(next)
+    expect(screen.getByRole('button', { name: /Launch Project/ })).not.toBe(next)
+    expect(next).not.toBeInTheDocument()
+  })
+
+  test('a rejected step moves focus to the first invalid field', async () => {
+    await openForm()
+    await userEvent.click(screen.getByRole('button', { name: /^Continue/ }))
+    expect(screen.getByLabelText('Project Name')).toHaveFocus()
+  })
+
+  test('a rejected launch moves focus to the field that failed', async () => {
+    await fillToFinal()
+    fireEvent.change(screen.getByLabelText('Contact Email'), { target: { value: 'nope' } })
+    await userEvent.click(screen.getByRole('button', { name: /Launch Project/ }))
+    expect(screen.getByLabelText('Contact Email')).toHaveFocus()
+  })
 })

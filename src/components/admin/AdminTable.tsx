@@ -8,9 +8,13 @@ interface Props {
   empty?: string
 }
 
-export const cell = 'px-5 py-4 align-top'
+// Below xl the columns no longer fit, so each record stacks into a labelled card.
+export const record = 'border-b border-line last:border-b-0 max-xl:block max-xl:py-3'
+export const row = 'max-xl:grid max-xl:sm:grid-cols-2'
+export const cell =
+  'min-w-0 px-5 py-4 align-top max-xl:block max-xl:py-2 max-xl:before:mb-1 max-xl:before:block max-xl:before:font-mono max-xl:before:text-[11px] max-xl:before:text-dim max-xl:before:content-[attr(data-label)]'
 
-/** Rows are <tr>s; group several in a <tbody> to keep a record's lines together. */
+/** Pass one <tbody className={record}> per record, with <tr className={row}> and <td className={cell} data-label=...>. */
 export default function AdminTable({ columns, children, empty }: Props) {
   if (empty && Children.count(children) === 0) {
     return (
@@ -22,8 +26,8 @@ export default function AdminTable({ columns, children, empty }: Props) {
   return (
     <Card>
       <div className="overflow-x-auto">
-        <table className="w-full table-fixed text-left text-sm">
-          <thead>
+        <table className="w-full table-fixed text-left text-sm max-xl:block">
+          <thead className="max-xl:sr-only">
             <tr className="border-b border-line bg-[#080808]">
               {columns.map(c => (
                 <th key={c.key} scope="col" className={cx('px-5 py-3 font-mono text-[11px] font-normal text-dim', c.className)}>
