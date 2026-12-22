@@ -12,7 +12,7 @@ const grid = 'md:grid md:grid-cols-[1.1fr_2.2fr_1fr_.7fr] md:items-center md:gap
 export default function Quality() {
   return (
     <Section
-      kicker="04 — Quality"
+      kicker="05 — Quality"
       title="Community Quality Standards"
       subtitle="We maintain strict code health, dependency audit, and licensing guidelines to protect users and builders."
     >

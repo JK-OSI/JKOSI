@@ -12,7 +12,7 @@ export default function Faq() {
     <section className="border-t border-line">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 md:grid-cols-[1fr_1.4fr] md:gap-[60px] md:py-[120px]">
         <div>
-          <Kicker>05 — Context</Kicker>
+          <Kicker>06 — Context</Kicker>
           <h2 className="mt-4 font-display text-[32px] leading-[1.05] font-bold tracking-[-0.04em] text-fg md:text-[44px]">Common Questions</h2>
           <p className="mt-3.5 leading-relaxed text-muted">Everything you need to know about joining the JKOSI movement.</p>
         </div>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import PageHeader from "@/components/ui/PageHeader";
-import Avatar from "@/components/ui/Avatar";
+import MemberCard from "@/components/ui/MemberCard";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Icon, { type IconName } from "@/components/ui/Icon";
@@ -12,6 +12,7 @@ import Stepper from "@/components/ui/Stepper";
 import { TextAreaField, TextField } from "@/components/ui/Field";
 import { cx } from "@/components/ui/cx";
 import { showErrors } from "@/lib/focusInvalid";
+import type { Member } from "@/lib/members";
 
 const ROLES: { role: "Volunteer" | "Mentor"; icon: IconName; title: string; body: string; points: [string, string] }[] = [
   {
@@ -31,22 +32,6 @@ const ROLES: { role: "Volunteer" | "Mentor"; icon: IconName; title: string; body
 ];
 
 const STEPS = ["Step 1: Choose Role", "Step 2: Your Info", "Step 3: Bio & Skills"];
-
-function roleOf(bio: string | null): { tag: "VOLUNTEER" | "MENTOR" | "MEMBER"; text: string } {
-  const b = bio || "";
-  if (b.startsWith("[VOLUNTEER]")) return { tag: "VOLUNTEER", text: b.replace("[VOLUNTEER]", "").trim() };
-  if (b.startsWith("[MENTOR]")) return { tag: "MENTOR", text: b.replace("[MENTOR]", "").trim() };
-  return { tag: "MEMBER", text: b };
-}
-
-interface MemberDoc {
-  id: string;
-  fullName: string | null;
-  githubUsername: string;
-  avatarUrl: string | null;
-  bio: string | null;
-  location: string | null;
-}
 
 export default function JoinCommunity() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -68,7 +53,7 @@ export default function JoinCommunity() {
   const inFlight = useRef(false);
 
   // Dynamic public members fetched from database
-  const [members, setMembers] = useState<MemberDoc[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(true);
 
   useEffect(() => {
@@ -343,51 +328,11 @@ export default function JoinCommunity() {
               <p aria-live="polite" className="py-10 text-center font-mono text-sm text-dim">Loading community members...</p>
             ) : members.length > 0 ? (
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {members.map((member) => {
-                  const { tag, text } = roleOf(member.bio);
-                  const displayName = member.fullName || (member.githubUsername ? `@${member.githubUsername}` : "Community Member");
-                  const showGithub = member.githubUsername && !member.githubUsername.startsWith("user-");
-                  return (
-                    <li key={member.id} className="min-w-0">
-                      <Card className="flex h-full flex-col p-6">
-                        <div className="flex items-start gap-3.5">
-                          <Avatar
-                            name={displayName}
-                            src={member.avatarUrl || (showGithub ? `https://github.com/${member.githubUsername}.png?size=96` : null)}
-                            size={48}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <h3 className="truncate font-display text-[17px] font-semibold text-fg">{displayName}</h3>
-                            <span
-                              className={cx(
-                                "mt-1.5 inline-block rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px]",
-                                tag === "MENTOR" && "border-[#4a2a17] bg-accent-deep text-accent-soft",
-                                tag === "VOLUNTEER" && "border-[#1f3a2a] text-[#9fe3b8]",
-                                tag === "MEMBER" && "border-line-strong text-muted",
-                              )}
-                            >
-                              {tag}
-                            </span>
-                          </div>
-                        </div>
-                        {text && <p className="mt-4 line-clamp-3 text-sm leading-relaxed break-words text-muted">{text}</p>}
-                        <div className="mt-auto flex items-center justify-between gap-3 pt-5 font-mono text-xs text-dim">
-                          <span className="truncate">{member.location || "JKOSI Ecosystem"}</span>
-                          {showGithub && (
-                            <a
-                              href={`https://github.com/${member.githubUsername}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex shrink-0 items-center gap-1 text-muted transition-colors hover:text-accent"
-                            >
-                              @{member.githubUsername} <Icon name="external" />
-                            </a>
-                          )}
-                        </div>
-                      </Card>
-                    </li>
-                  );
-                })}
+                {members.map((member) => (
+                  <li key={member.id} className="min-w-0">
+                    <MemberCard member={member} />
+                  </li>
+                ))}
               </ul>
             ) : (
               <Card className="px-6 py-16 text-center">
