@@ -22,8 +22,8 @@ function mulberry32(seed: number) {
   }
 }
 
-/** One smooth valley: lowest in the middle, rising to both corners. `d` is 0 at the centre and 1 at an edge. */
-const valley = (d: number) => 0.32 + 0.63 * d * d
+/** How far up the hero glow reaches, as a share of the height. `d` is 0 at the centre and 1 at an edge. */
+const glowReach = (d: number) => 0.62 + 0.43 * d * d
 
 const stripRidge = (u: number) =>
   0.3 + 0.25 * Math.sin(u * 7) + 0.45 * Math.exp(-Math.pow((u - 0.65) / 0.1, 2))
@@ -62,14 +62,16 @@ export function buildGrid(cols: number, rows: number, variant: GridVariant, seed
     return { levels, alpha, seeds }
   }
 
-  // hero: filled from the bottom row up to the valley curve, brightest along the top edge
-  for (let x = 0; x < cols; x++) {
-    const d = cols > 1 ? Math.abs((2 * x) / (cols - 1) - 1) : 0
-    const height = Math.max(1, Math.round(valley(d) * rows))
-    for (let i = 0; i < height; i++) {
-      const y = rows - height + i
-      const depth = i / height + (seeds[y][x] - 0.5) * 0.25
-      levels[y][x] = i === 0 ? 5 : i === 1 || depth < 0.2 ? 4 : depth < 0.5 ? 3 : depth < 0.8 ? 2 : 1
+  // hero: a glow from the bottom edge. Squares thin out and dim with height instead of ending at a hard line.
+  for (let y = 0; y < rows; y++) {
+    const up = (rows - 1 - y) / rows
+    for (let x = 0; x < cols; x++) {
+      const d = cols > 1 ? Math.abs((2 * x) / (cols - 1) - 1) : 0
+      const glow = Math.max(0, 1 - up / glowReach(d))
+      const tone = rand()
+      alpha[y][x] = 0.25 + 0.75 * (1 - up)
+      if (seeds[y][x] > glow * 0.95) continue
+      levels[y][x] = tone > 0.985 ? 5 : tone > 0.93 ? 4 : tone < glow * 0.45 ? 3 : tone < 0.35 + glow * 0.4 ? 2 : 1
     }
   }
   return { levels, alpha, seeds }

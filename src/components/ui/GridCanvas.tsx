@@ -40,7 +40,7 @@ export default function GridCanvas({ variant, animate = false, cell = 12, gap = 
       canvas.style.width = `${w}px`
       canvas.style.height = `${h}px`
       ctx.setTransform?.(dpr, 0, 0, dpr, 0, 0)
-      cols = Math.max(1, Math.floor(w / step))
+      cols = Math.max(1, Math.ceil(w / step)) // the last column may be clipped, so no gap shows at the edge
       rows = Math.max(1, Math.floor(h / step))
       grid = buildGrid(cols, rows, variant, seed)
     }
@@ -50,7 +50,7 @@ export default function GridCanvas({ variant, animate = false, cell = 12, gap = 
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           let level = grid.levels[y][x]
-          if (shouldAnimate && level && Math.sin(t * 0.0018 + grid.seeds[y][x] * 60) > 0.985) level = 5
+          if (shouldAnimate && level && Math.sin(t * 0.0018 + grid.seeds[y][x] * 60) > 0.985) level = Math.min(5, level + 1)
           ctx.globalAlpha = grid.alpha[y][x]
           ctx.fillStyle = HEAT_RAMP[level]
           ctx.beginPath()
