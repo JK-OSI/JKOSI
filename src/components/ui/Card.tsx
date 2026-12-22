@@ -9,7 +9,7 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
 export const cardClass = (interactive = false, extra?: string) =>
   cx(
     'relative overflow-hidden rounded-[18px] border border-line bg-card',
-    interactive && 'transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#333] motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+    interactive && 'jk-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#333] motion-reduce:transition-none motion-reduce:hover:translate-y-0',
     extra,
   )
 

@@ -28,11 +28,12 @@ function Tile({ n, title, body, children, foot }: { n: string; title: string; bo
 export default function Domains() {
   return (
     <Section
+      glow="left"
       kicker="00 — Focus Domains"
       title="Ecosystem Domains"
       subtitle={<>We catalog open-source repositories from Jammu &amp; Kashmir across all fields of technology—completely open to any language, stack, or scope.</>}
     >
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="jk-stagger grid gap-4 md:grid-cols-3">
         <Tile
           n="01"
           title="Any Stack or Language"

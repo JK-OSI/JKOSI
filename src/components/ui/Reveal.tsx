@@ -26,8 +26,9 @@ export default function Reveal({ children, className }: { children: ReactNode; c
   return (
     <div
       ref={ref}
+      data-shown={shown || undefined}
       className={cx(
-        'transition-[opacity,transform] duration-[400ms] ease-out motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none',
+        'jk-reveal transition-[opacity,transform] duration-[400ms] ease-out motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none',
         shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
         className,
       )}

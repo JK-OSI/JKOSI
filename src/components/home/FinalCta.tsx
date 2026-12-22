@@ -45,6 +45,7 @@ export default function FinalCta() {
         <GridCanvas variant="noise" />
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--color-bg)_0%,rgba(5,5,5,.2)_30%,var(--color-bg)_70%)]" />
+      <div aria-hidden="true" className="jk-glow jk-drift bottom-[-340px] left-[calc(50%-350px)]" />
       <div className="relative z-10 mx-auto max-w-[860px]">
         <h2 className="font-display text-[36px] leading-[1.02] font-bold tracking-[-0.045em] text-fg md:text-[58px]">
           Ready to contribute to the region&apos;s future?

@@ -15,6 +15,7 @@ const ROLES: { icon: IconName; title: string; body: string; cta: string; href: s
 export default function Ecosystem() {
   return (
     <Section
+      glow="right"
       kicker="01 — The Initiative"
       title="Community Ecosystem"
       subtitle="Fostering local tech capacity through global standards. Discover how we collaborate across the region."
@@ -50,7 +51,7 @@ export default function Ecosystem() {
           </dl>
         </Card>
       </div>
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <div className="jk-stagger mt-4 grid gap-4 md:grid-cols-3">
         {ROLES.map(r => (
           <Link key={r.title} href={r.href} className={cardClass(true, 'group flex flex-col p-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent')}>
             <span aria-hidden="true" className="mb-[18px] grid size-11 place-items-center rounded-xl border border-line-strong bg-[#141414] text-lg text-accent">

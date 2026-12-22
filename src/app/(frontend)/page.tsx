@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Navbar from '@/components/site/Navbar'
 import Footer from '@/components/site/Footer'
+import PointerGlow from '@/components/ui/PointerGlow'
 import Reveal from '@/components/ui/Reveal'
 import Hero from '@/components/home/Hero'
 import Showcase from '@/components/home/Showcase'
@@ -61,6 +62,7 @@ export default function Home() {
 
   return (
     <>
+      <PointerGlow />
       <Navbar />
       <main id="main">
         <Hero />

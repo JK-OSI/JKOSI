@@ -8,6 +8,7 @@ import { toCardProject, type Repo } from '@/lib/types'
 export default function Featured({ projects }: { projects: Repo[] | null }) {
   return (
     <Section
+      glow="left"
       kicker="03 — Showcase"
       title="Featured Repositories"
       subtitle="Top open-source projects driving utility, research, and infrastructure."
@@ -35,7 +36,7 @@ export default function Featured({ projects }: { projects: Repo[] | null }) {
           </Button>
         </Card>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="jk-stagger grid gap-4 md:grid-cols-3">
           {projects.slice(0, 3).map(p => (
             <li key={p.id} className="min-w-0">
               <ProjectCard project={toCardProject(p)} linkLabel="View" />

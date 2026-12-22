@@ -25,7 +25,7 @@ export default function Workflow() {
             <p className="relative mt-2 text-[14.5px] leading-relaxed text-muted">{s.body}</p>
             <StatusBadge status={s.status} className="mt-[22px]" />
             <div aria-hidden="true" className="mt-[26px] h-0.5 overflow-hidden rounded-sm bg-line">
-              <i className="block h-full bg-accent" style={{ width: s.pct }} />
+              <i className="jk-grow block h-full bg-gradient-to-r from-accent to-accent-soft" style={{ width: s.pct }} />
             </div>
           </li>
         ))}
